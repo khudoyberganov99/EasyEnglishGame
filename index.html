@@ -1,0 +1,1412 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>WordQuest — A2–B1 Ingliz tili lug'at o'yini</title>
+
+  <!-- Telegram Mini App SDK -->
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts: Plus Jakarta Sans & Nunito -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
+            display: ['"Nunito"', 'system-ui', 'sans-serif'],
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    * {
+      -webkit-tap-highlight-color: transparent;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+      background: linear-gradient(135deg, #eef2ff 0%, #e0f2fe 50%, #ecfdf5 100%);
+      min-height: 100vh;
+      margin: 0;
+      color: #0f172a;
+      overflow-x: hidden;
+    }
+
+    /* Mobil va kompyuter uchun moslashuvchan konteyner */
+    .app-shell {
+      width: 100%;
+      max-width: 460px;
+      min-height: 100vh;
+      margin: 0 auto;
+      background: #f8fafc;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+    }
+
+    @media (min-width: 500px) {
+      body {
+        padding: 20px 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+      .app-shell {
+        min-height: 760px;
+        max-height: 92vh;
+        border-radius: 32px;
+        box-shadow: 0 24px 60px -15px rgba(30, 41, 59, 0.2), 0 0 0 1px rgba(148, 163, 184, 0.2);
+        overflow-y: auto;
+        overflow-x: hidden;
+      }
+    }
+
+    /* Ekranlar o'rtasidagi silliq o'tish */
+    .screen {
+      display: none;
+      flex-direction: column;
+      flex: 1;
+      animation: fadeSlideIn 0.3s ease-out;
+    }
+    .screen.active {
+      display: flex;
+    }
+
+    @keyframes fadeSlideIn {
+      from {
+        opacity: 0;
+        transform: translateY(10px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    /* Xato javobda yengil silkinish */
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-6px); }
+      40% { transform: translateX(6px); }
+      60% { transform: translateX(-4px); }
+      80% { transform: translateX(4px); }
+    }
+    .animate-shake {
+      animation: shake 0.38s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+    }
+
+    /* Ball qo'shilganda uchib chiquvchi animatsiya */
+    @keyframes floatUp {
+      0% {
+        opacity: 0;
+        transform: translate(-50%, 6px) scale(0.8);
+      }
+      25% {
+        opacity: 1;
+        transform: translate(-50%, -10px) scale(1.1);
+      }
+      100% {
+        opacity: 0;
+        transform: translate(-50%, -38px) scale(1);
+      }
+    }
+    .float-points {
+      position: fixed;
+      left: 50%;
+      top: 42%;
+      z-index: 60;
+      pointer-events: none;
+      animation: floatUp 0.95s ease-out forwards;
+    }
+
+    /* Yulduzchalar chiqish animatsiyasi */
+    @keyframes starPop {
+      0% { transform: scale(0) rotate(-25deg); opacity: 0; }
+      70% { transform: scale(1.2) rotate(8deg); opacity: 1; }
+      100% { transform: scale(1) rotate(0deg); opacity: 1; }
+    }
+    .star-pop {
+      opacity: 0;
+      animation: starPop 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+    }
+
+    /* Tugma bosilganda taktil effekt */
+    .btn-tactile {
+      transition: transform 0.12s ease, box-shadow 0.12s ease, background-color 0.2s ease, border-color 0.2s ease;
+    }
+    .btn-tactile:active:not(:disabled) {
+      transform: scale(0.97);
+    }
+
+    /* Mavzu tanlash kartasi */
+    .mode-card {
+      transition: all 0.2s ease;
+    }
+    .mode-card.selected {
+      border-color: #4f46e5;
+      background: linear-gradient(135deg, #eef2ff 0%, #e0e7ff 100%);
+      box-shadow: 0 8px 20px -6px rgba(79, 70, 229, 0.28);
+    }
+
+    /* Taymer chizig'i */
+    #timer-bar {
+      transition: width 0.1s linear, background-color 0.3s ease;
+    }
+
+    /* Bo'sh joy (blank) uslubi */
+    .blank-pill {
+      display: inline-block;
+      min-width: 72px;
+      padding: 0 10px;
+      margin: 0 3px;
+      border-bottom: 3px solid #4f46e5;
+      background: #eef2ff;
+      color: #4f46e5;
+      border-radius: 8px;
+      font-weight: 800;
+      text-align: center;
+    }
+
+    /* Toast xabarnoma */
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: #0f172a;
+      color: #ffffff;
+      padding: 10px 18px;
+      border-radius: 9999px;
+      font-size: 0.875rem;
+      font-weight: 600;
+      box-shadow: 0 10px 25px rgba(15, 23, 42, 0.25);
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.25s ease;
+      z-index: 100;
+      white-space: nowrap;
+    }
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell" id="app">
+
+    <!-- ==================== 1. BOSHLANG'ICH EKRAN ==================== -->
+    <section id="screen-start" class="screen active p-5 justify-between">
+      <div>
+        <!-- Yuqori panel: Ovoz va Eng yaxshi natija -->
+        <div class="flex items-center justify-between mb-5">
+          <div class="inline-flex items-center gap-1.5 bg-amber-100 text-amber-800 px-3 py-1.5 rounded-full text-xs font-extrabold shadow-sm border border-amber-200">
+            <span>🏆</span>
+            <span>Eng yaxshi natija: <span id="high-score-display">0</span></span>
+          </div>
+          <button
+            id="btn-sound-start"
+            onclick="toggleSound()"
+            class="btn-tactile w-10 h-10 rounded-full bg-white border border-slate-200 shadow-sm flex items-center justify-center text-lg"
+            aria-label="Ovozni yoqish yoki o'chirish"
+          >
+            🔊
+          </button>
+        </div>
+
+        <!-- Qahramon / Sarlavha qismi -->
+        <div class="text-center mb-6">
+          <div class="w-20 h-20 mx-auto mb-3 rounded-3xl bg-gradient-to-br from-indigo-500 via-sky-500 to-emerald-400 p-1 shadow-lg shadow-indigo-200">
+            <div class="w-full h-full bg-white/95 rounded-[20px] flex items-center justify-center text-4xl">
+              🦉
+            </div>
+          </div>
+          <h1 class="font-display text-3xl font-black tracking-tight text-slate-900">
+            Word<span class="text-indigo-600">Quest</span>
+          </h1>
+          <p class="text-sm font-semibold text-slate-500 mt-1">
+            A2–B1 Ingliz tili lug'at o'yini
+          </p>
+        </div>
+
+        <!-- Mavzu / Rejim tanlash -->
+        <div class="mb-2">
+          <p class="text-xs font-extrabold uppercase tracking-wider text-slate-400 mb-2.5 px-1">
+            Mavzuni tanlang
+          </p>
+          <div class="grid grid-cols-1 gap-2.5" id="mode-list">
+            <button
+              type="button"
+              data-mode="mixed"
+              onclick="selectMode('mixed')"
+              class="mode-card selected btn-tactile w-full text-left p-3.5 rounded-2xl bg-white border-2 border-slate-200 flex items-center gap-3.5"
+            >
+              <div class="w-11 h-11 rounded-xl bg-indigo-100 text-indigo-600 flex items-center justify-center text-2xl shrink-0">
+                🎯
+              </div>
+              <div class="flex-1 min-w-0">
+                <div class="font-bold text-slate-800 text-sm">Aralash (Barcha mavzular)</div>
+                <div class="text-xs text-slate-500">10 ta tasodifiy savol • Barcha bo'limlardan</div>
+              </div>
+              <div class="mode-check w-5 h-5 rounded-full border-2 border-indigo-600 bg-indigo-600 text-white flex items-center justify-center text-xs font-bold">
+                ✓
+              </div>
+            </button>
+
+            <button
+              type="button"
+              data-mode="daily"
+              onclick="selectMode('daily')"
+              class="mode-card btn-tactile w-full text-left p-3.5 rounded-2xl bg-white border-2 border-slate-200 flex items-center gap-3.5"
+            >
+              <div class="w-11 h-11 rounded-xl bg-sky-100 text-sky-600 flex items-center justify-center text-2xl shrink-0">
+                🏫
+              </div>
+              <div class="flex-1 min-w-0">
+                <div class="font-bold text-slate-800 text-sm">Maktab va Kundalik hayot</div>
+                <div class="text-xs text-slate-500">8 ta savol • Dars, jadval va kundalik so'zlar</div>
+              </div>
+              <div class="mode-check w-5 h-5 rounded-full border-2 border-slate-300 bg-white text-transparent flex items-center justify-center text-xs font-bold">
+                ✓
+              </div>
+            </button>
+
+            <button
+              type="button"
+              data-mode="travel"
+              onclick="selectMode('travel')"
+              class="mode-card btn-tactile w-full text-left p-3.5 rounded-2xl bg-white border-2 border-slate-200 flex items-center gap-3.5"
+            >
+              <div class="w-11 h-11 rounded-xl bg-emerald-100 text-emerald-600 flex items-center justify-center text-2xl shrink-0">
+                🌍
+              </div>
+              <div class="flex-1 min-w-0">
+                <div class="font-bold text-slate-800 text-sm">Sayohat va Tabiat</div>
+                <div class="text-xs text-slate-500">8 ta savol • Parvoz, ob-havo va ekologiya</div>
+              </div>
+              <div class="mode-check w-5 h-5 rounded-full border-2 border-slate-300 bg-white text-transparent flex items-center justify-center text-xs font-bold">
+                ✓
+              </div>
+            </button>
+
+            <button
+              type="button"
+              data-mode="verbs"
+              onclick="selectMode('verbs')"
+              class="mode-card btn-tactile w-full text-left p-3.5 rounded-2xl bg-white border-2 border-slate-200 flex items-center gap-3.5"
+            >
+              <div class="w-11 h-11 rounded-xl bg-amber-100 text-amber-600 flex items-center justify-center text-2xl shrink-0">
+                ⚡
+              </div>
+              <div class="flex-1 min-w-0">
+                <div class="font-bold text-slate-800 text-sm">Muhim Fe'l va Sifatlar</div>
+                <div class="text-xs text-slate-500">8 ta savol • Eng kerakli harakat va belgilar</div>
+              </div>
+              <div class="mode-check w-5 h-5 rounded-full border-2 border-slate-300 bg-white text-transparent flex items-center justify-center text-xs font-bold">
+                ✓
+              </div>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Boshlash tugmasi -->
+      <div class="pt-4">
+        <button
+          type="button"
+          onclick="startGame()"
+          class="btn-tactile w-full py-4 rounded-2xl bg-gradient-to-r from-indigo-600 to-sky-500 hover:from-indigo-700 hover:to-sky-600 text-white font-display font-extrabold text-lg shadow-lg shadow-indigo-200 flex items-center justify-center gap-2"
+        >
+          <span>O'yinni boshlash</span>
+          <span>🚀</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- ==================== 2. O'YIN EKRANI ==================== -->
+    <section id="screen-game" class="screen p-4 justify-between">
+      <div>
+        <!-- Yuqori HUD -->
+        <div class="flex items-center justify-between gap-2 mb-3">
+          <button
+            type="button"
+            onclick="quitToStart()"
+            class="btn-tactile w-10 h-10 rounded-xl bg-white border border-slate-200 shadow-sm flex items-center justify-center text-slate-600 font-bold"
+            aria-label="Orqaga"
+          >
+            ←
+          </button>
+
+          <!-- Progress ko'rsatkichi -->
+          <div class="flex-1 px-1">
+            <div class="flex items-center justify-between text-xs font-bold text-slate-500 mb-1">
+              <span id="hud-progress-text">1 / 10</span>
+              <div class="flex items-center gap-2">
+                <span id="hud-streak" class="hidden inline-flex items-center gap-0.5 text-orange-600 bg-orange-100 px-2 py-0.5 rounded-full font-extrabold">
+                  🔥 x0
+                </span>
+                <span class="text-indigo-600 font-extrabold">⭐ <span id="hud-score">0</span></span>
+              </div>
+            </div>
+            <div class="w-full h-2.5 bg-slate-200 rounded-full overflow-hidden">
+              <div id="hud-progress-bar" class="h-full bg-indigo-500 rounded-full transition-all duration-300" style="width: 10%"></div>
+            </div>
+          </div>
+
+          <button
+            type="button"
+            id="btn-sound-game"
+            onclick="toggleSound()"
+            class="btn-tactile w-10 h-10 rounded-xl bg-white border border-slate-200 shadow-sm flex items-center justify-center text-base"
+            aria-label="Ovoz"
+          >
+            🔊
+          </button>
+        </div>
+
+        <!-- Taymer chizig'i -->
+        <div class="mb-4">
+          <div class="flex items-center justify-between text-[11px] font-bold text-slate-400 mb-1">
+            <span>⏱️ Vaqt</span>
+            <span id="timer-text" class="text-slate-600 font-extrabold">20s</span>
+          </div>
+          <div class="w-full h-2 bg-slate-200 rounded-full overflow-hidden">
+            <div id="timer-bar" class="h-full bg-emerald-500 rounded-full" style="width: 100%"></div>
+          </div>
+        </div>
+
+        <!-- Savol kartasi -->
+        <div class="bg-white rounded-3xl p-5 shadow-md shadow-slate-200/60 border border-slate-100 mb-4">
+          <div class="flex items-center justify-between gap-2 mb-3">
+            <span id="q-type-badge" class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-extrabold bg-indigo-50 text-indigo-700">
+              Gapni to'ldiring
+            </span>
+            <button
+              type="button"
+              onclick="speakCurrentPrompt()"
+              class="btn-tactile inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-sky-50 hover:bg-sky-100 text-sky-700 text-xs font-extrabold border border-sky-200"
+            >
+              <span>Tinglash</span>
+              <span>🔊</span>
+            </button>
+          </div>
+
+          <h2 id="q-prompt" class="font-display text-xl font-extrabold text-slate-800 leading-snug">
+            Savol yuklanmoqda...
+          </h2>
+        </div>
+
+        <!-- 4 ta javob varianti -->
+        <div id="options-container" class="grid grid-cols-1 gap-2.5 mb-4">
+          <!-- JS orqali to'ldiriladi -->
+        </div>
+
+        <!-- Izoh va o'rganish paneli (javobdan keyin chiqadi) -->
+        <div id="feedback-drawer" class="hidden rounded-2xl p-4 border mb-3 transition-all">
+          <div class="flex items-start justify-between gap-2 mb-1.5">
+            <div class="flex items-center gap-2">
+              <span id="fb-icon" class="text-xl">✅</span>
+              <span id="fb-title" class="font-extrabold text-sm">To'g'ri javob!</span>
+            </div>
+            <span id="fb-points-badge" class="hidden text-xs font-extrabold px-2 py-0.5 rounded-full bg-emerald-200 text-emerald-900">
+              +15 ball
+            </span>
+          </div>
+          <div class="text-sm text-slate-700 space-y-1">
+            <p>
+              <strong id="fb-word" class="text-slate-900">word</strong> —
+              <span id="fb-meaning" class="font-semibold text-indigo-700">ma'nosi</span>
+            </p>
+            <p class="text-xs text-slate-500 italic bg-white/70 rounded-xl px-2.5 py-1.5 border border-slate-200/60">
+              💬 "<span id="fb-example">Example sentence here.</span>"
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Keyingi savol tugmasi -->
+      <div id="next-btn-wrap" class="hidden pt-1">
+        <button
+          type="button"
+          id="btn-next"
+          onclick="nextQuestion()"
+          class="btn-tactile w-full py-3.5 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white font-display font-extrabold text-base shadow-lg shadow-indigo-200 flex items-center justify-center gap-2"
+        >
+          <span>Keyingi savol →</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- ==================== 3. NATIJALAR EKRANI ==================== -->
+    <section id="screen-results" class="screen p-5 justify-between">
+      <div>
+        <!-- Yulduzchalar va tabrik -->
+        <div class="text-center mt-2 mb-5">
+          <div id="stars-container" class="flex items-center justify-center gap-2 text-5xl mb-3 h-14">
+            <!-- JS orqali 1-3 yulduz chiqadi -->
+          </div>
+          <h2 id="res-title" class="font-display text-2xl font-black text-slate-900">
+            Ajoyib natija!
+          </h2>
+          <p id="res-subtitle" class="text-sm font-medium text-slate-500 mt-1">
+            Siz barcha savollarni muvaffaqiyatli yakunladingiz.
+          </p>
+        </div>
+
+        <!-- 3 ta statistika kartasi -->
+        <div class="grid grid-cols-3 gap-2.5 mb-5">
+          <div class="bg-white rounded-2xl p-3 text-center border border-slate-200 shadow-sm">
+            <div class="text-xs font-bold text-slate-400 mb-1">Ball</div>
+            <div id="res-score" class="font-display text-2xl font-black text-indigo-600">0</div>
+          </div>
+          <div class="bg-white rounded-2xl p-3 text-center border border-slate-200 shadow-sm">
+            <div class="text-xs font-bold text-slate-400 mb-1">Aniqlik</div>
+            <div id="res-accuracy" class="font-display text-2xl font-black text-emerald-600">0%</div>
+          </div>
+          <div class="bg-white rounded-2xl p-3 text-center border border-slate-200 shadow-sm">
+            <div class="text-xs font-bold text-slate-400 mb-1">Seriya 🔥</div>
+            <div id="res-streak" class="font-display text-2xl font-black text-orange-500">0</div>
+          </div>
+        </div>
+
+        <!-- Xato qilingan so'zlar ro'yxati -->
+        <div class="bg-white rounded-3xl border border-slate-200 shadow-sm overflow-hidden mb-5">
+          <button
+            type="button"
+            onclick="toggleMistakesList()"
+            class="w-full px-4 py-3.5 flex items-center justify-between text-left bg-slate-50 border-b border-slate-100"
+          >
+            <span class="font-extrabold text-sm text-slate-800">
+              📝 Xato qilingan so'zlar (<span id="mistakes-count">0</span>)
+            </span>
+            <span id="mistakes-chevron" class="text-slate-400 text-xs font-bold">▼</span>
+          </button>
+
+          <div id="mistakes-list-wrap" class="max-h-56 overflow-y-auto p-3 space-y-2.5">
+            <!-- JS orqali to'ldiriladi -->
+          </div>
+        </div>
+      </div>
+
+      <!-- Pastki tugmalar -->
+      <div class="grid grid-cols-2 gap-3 pt-2">
+        <button
+          type="button"
+          onclick="shareResults()"
+          class="btn-tactile py-3.5 px-4 rounded-2xl bg-white border-2 border-indigo-200 text-indigo-700 font-display font-extrabold text-sm shadow-sm flex items-center justify-center gap-1.5"
+        >
+          <span>📤</span>
+          <span>Ulashish</span>
+        </button>
+        <button
+          type="button"
+          onclick="playAgain()"
+          class="btn-tactile py-3.5 px-4 rounded-2xl bg-gradient-to-r from-indigo-600 to-sky-500 text-white font-display font-extrabold text-sm shadow-md shadow-indigo-200 flex items-center justify-center gap-1.5"
+        >
+          <span>🔄</span>
+          <span>Qayta o'ynash</span>
+        </button>
+      </div>
+    </section>
+  </div>
+
+  <!-- Toast xabarnoma -->
+  <div id="toast" class="toast">Nusxa olindi!</div>
+
+  <script>
+    /* =========================================================================
+       SAVOLLAR BAZASI (O'qituvchi uchun qo'llanma)
+       -------------------------------------------------------------------------
+       Yangi savol qo'shish uchun pastdagi massivga xuddi shunday obyekt qo'shing:
+       - category: "daily" (Maktab/Kundalik), "travel" (Sayohat/Tabiat), "verbs" (Fe'l/Sifat)
+       - type: "blank" (Gapni to'ldiring) yoki "meaning" (Ma'nosini toping)
+       - prompt: Savol matni (bo'sh joy uchun ___ yozing)
+       - speakText: "Tinglash 🔊" tugmasi bosilganda o'qiladigan inglizcha so'z yoki gap
+       - word: Asosiy o'rganilayotgan inglizcha so'z
+       - answer: To'g'ri javob (options ichida ham aynan shu matn bo'lishi shart)
+       - options: 4 ta variant (o'yin har safar ularni avtomatik aralashtiradi)
+       - meaning: So'zning o'zbekcha ma'nosi
+       - example: Inglizcha qisqa misol gap
+       ========================================================================= */
+    const QUESTIONS = [
+      // ==================== 1. MAKTAB VA KUNDALIK HAYOT (daily) ====================
+      {
+        category: "daily",
+        type: "blank",
+        prompt: "I always make a ___ before going to the supermarket.",
+        speakText: "I always make a list before going to the supermarket.",
+        word: "list",
+        answer: "list",
+        options: ["list", "lesson", "luck", "line"],
+        meaning: "ro'yxat",
+        example: "Write your shopping list carefully."
+      },
+      {
+        category: "daily",
+        type: "meaning",
+        prompt: "What does 'borrow' mean?",
+        speakText: "borrow",
+        word: "borrow",
+        answer: "vaqtincha qarzga olmoq",
+        options: ["vaqtincha qarzga olmoq", "sovg'a qilmoq", "sindirib qo'ymoq", "sotib olmoq"],
+        meaning: "vaqtincha qarzga olmoq",
+        example: "Can I borrow your pen for a minute?"
+      },
+      {
+        category: "daily",
+        type: "blank",
+        prompt: "She studied hard and got a high ___ on the English exam.",
+        speakText: "She studied hard and got a high grade on the English exam.",
+        word: "grade",
+        answer: "grade",
+        options: ["grade", "ground", "guest", "gift"],
+        meaning: "baho",
+        example: "He was happy with his math grade."
+      },
+      {
+        category: "daily",
+        type: "meaning",
+        prompt: "Choose the closest synonym for 'tidy':",
+        speakText: "tidy",
+        word: "tidy",
+        answer: "neat and clean",
+        options: ["neat and clean", "noisy and loud", "tired and sleepy", "cheap and old"],
+        meaning: "ozoda, tartibli",
+        example: "Please keep your desk tidy."
+      },
+      {
+        category: "daily",
+        type: "blank",
+        prompt: "We need to ___ our project by Friday afternoon.",
+        speakText: "We need to submit our project by Friday afternoon.",
+        word: "submit",
+        answer: "submit",
+        options: ["submit", "suffer", "suspect", "survive"],
+        meaning: "topshirmoq",
+        example: "Don't forget to submit your homework online."
+      },
+      {
+        category: "daily",
+        type: "meaning",
+        prompt: "What does 'schedule' mean?",
+        speakText: "schedule",
+        word: "schedule",
+        answer: "kun tartibi / jadval",
+        options: ["kun tartibi / jadval", "uy vazifasi", "imtihon natijasi", "maktab formasi"],
+        meaning: "kun tartibi / jadval",
+        example: "I have a busy schedule this week."
+      },
+      {
+        category: "daily",
+        type: "blank",
+        prompt: "My brother is very ___; he always helps our neighbors.",
+        speakText: "My brother is very generous; he always helps our neighbors.",
+        word: "generous",
+        answer: "generous",
+        options: ["generous", "jealous", "nervous", "dangerous"],
+        meaning: "saxiy, qo'li ochiq",
+        example: "It was generous of you to share your lunch."
+      },
+      {
+        category: "daily",
+        type: "meaning",
+        prompt: "What does 'avoid' mean?",
+        speakText: "avoid",
+        word: "avoid",
+        answer: "chetlashmoq, qochmoq",
+        options: ["chetlashmoq, qochmoq", "taklif qilmoq", "maqtamoq", "ishonmoq"],
+        meaning: "chetlashmoq, qochmoq",
+        example: "Try to avoid eating too much fast food."
+      },
+
+      // ==================== 2. SAYOHAT VA TABIAT (travel) ====================
+      {
+        category: "travel",
+        type: "blank",
+        prompt: "Our flight was ___ for two hours because of the heavy fog.",
+        speakText: "Our flight was delayed for two hours because of the heavy fog.",
+        word: "delayed",
+        answer: "delayed",
+        options: ["delayed", "deleted", "delivered", "decided"],
+        meaning: "kechiktirilgan",
+        example: "The train was delayed by 20 minutes."
+      },
+      {
+        category: "travel",
+        type: "meaning",
+        prompt: "What does 'destination' mean?",
+        speakText: "destination",
+        word: "destination",
+        answer: "boriladigan manzil",
+        options: ["boriladigan manzil", "chipta narxi", "yo'l xaritasi", "dam olish kuni"],
+        meaning: "boriladigan manzil",
+        example: "Samarkand is a popular tourist destination."
+      },
+      {
+        category: "travel",
+        type: "blank",
+        prompt: "Remember to check the weather ___ before going hiking.",
+        speakText: "Remember to check the weather forecast before going hiking.",
+        word: "forecast",
+        answer: "forecast",
+        options: ["forecast", "forest", "foreign", "fortune"],
+        meaning: "ob-havo ma'lumoti / bashorat",
+        example: "The forecast says it will rain tomorrow."
+      },
+      {
+        category: "travel",
+        type: "meaning",
+        prompt: "Choose the closest meaning of 'crowded':",
+        speakText: "crowded",
+        word: "crowded",
+        answer: "full of too many people",
+        options: ["full of too many people", "completely empty", "very expensive", "extremely quiet"],
+        meaning: "odam gavjum",
+        example: "The bus is always crowded in the morning."
+      },
+      {
+        category: "travel",
+        type: "blank",
+        prompt: "We should ___ plastic bottles instead of throwing them away.",
+        speakText: "We should recycle plastic bottles instead of throwing them away.",
+        word: "recycle",
+        answer: "recycle",
+        options: ["recycle", "repair", "repeat", "refuse"],
+        meaning: "qayta ishlamoq",
+        example: "Our school recycles paper and plastic."
+      },
+      {
+        category: "travel",
+        type: "meaning",
+        prompt: "What does 'luggage' mean?",
+        speakText: "luggage",
+        word: "luggage",
+        answer: "yuk, chamadonlar",
+        options: ["yuk, chamadonlar", "yo'lovchi", "aeroport binosi", "sayohat rejasi"],
+        meaning: "yuk, chamadonlar",
+        example: "Don't leave your luggage unattended."
+      },
+      {
+        category: "travel",
+        type: "blank",
+        prompt: "The view from the top of the mountain was truly ___.",
+        speakText: "The view from the top of the mountain was truly breathtaking.",
+        word: "breathtaking",
+        answer: "breathtaking",
+        options: ["breathtaking", "heartbreaking", "hardworking", "old-fashioned"],
+        meaning: "hayratlanarli, ajoyib",
+        example: "We saw a breathtaking sunset by the lake."
+      },
+      {
+        category: "travel",
+        type: "meaning",
+        prompt: "What does 'pollute' mean?",
+        speakText: "pollute",
+        word: "pollute",
+        answer: "ifloslantirmoq",
+        options: ["ifloslantirmoq", "himoya qilmoq", "ekmoq", "tozalamoq"],
+        meaning: "ifloslantirmoq",
+        example: "Factories should not pollute the rivers."
+      },
+
+      // ==================== 3. MUHIM FE'L VA SIFATLAR (verbs) ====================
+      {
+        category: "verbs",
+        type: "blank",
+        prompt: "Reading every day will definitely ___ your English vocabulary.",
+        speakText: "Reading every day will definitely improve your English vocabulary.",
+        word: "improve",
+        answer: "improve",
+        options: ["improve", "invent", "invite", "include"],
+        meaning: "yaxshilamoq, rivojlantirmoq",
+        example: "Practice helps you improve your speaking skills."
+      },
+      {
+        category: "verbs",
+        type: "meaning",
+        prompt: "What does 'encourage' mean?",
+        speakText: "encourage",
+        word: "encourage",
+        answer: "ruhlantirmoq, dalda bermoq",
+        options: ["ruhlantirmoq, dalda bermoq", "tanqid qilmoq", "taqiqlamoq", "eslatmoq"],
+        meaning: "ruhlantirmoq, dalda bermoq",
+        example: "Good teachers encourage students to ask questions."
+      },
+      {
+        category: "verbs",
+        type: "blank",
+        prompt: "She felt very ___ before speaking in front of the whole school.",
+        speakText: "She felt very confident before speaking in front of the whole school.",
+        word: "confident",
+        answer: "confident",
+        options: ["confident", "convenient", "common", "curious"],
+        meaning: "o'ziga ishongan",
+        example: "With practice, you will become more confident."
+      },
+      {
+        category: "verbs",
+        type: "meaning",
+        prompt: "Choose the closest synonym for 'essential':",
+        speakText: "essential",
+        word: "essential",
+        answer: "very important and necessary",
+        options: ["very important and necessary", "easy to forget", "strange and unusual", "completely optional"],
+        meaning: "juda muhim, zarur",
+        example: "Water is essential for all living things."
+      },
+      {
+        category: "verbs",
+        type: "blank",
+        prompt: "I didn't ___ him at first because he had changed his haircut.",
+        speakText: "I didn't recognize him at first because he had changed his haircut.",
+        word: "recognize",
+        answer: "recognize",
+        options: ["recognize", "realize", "recommend", "remember"],
+        meaning: "tanimoq",
+        example: "Do you recognize this song?"
+      },
+      {
+        category: "verbs",
+        type: "meaning",
+        prompt: "What does 'patient' mean (as an adjective)?",
+        speakText: "patient",
+        word: "patient",
+        answer: "sabrli",
+        options: ["sabrli", "shoshqaloq", "jiddiy", "aqlli"],
+        meaning: "sabrli",
+        example: "You need to be patient when learning a language."
+      },
+      {
+        category: "verbs",
+        type: "blank",
+        prompt: "Can you ___ why you were late for class today?",
+        speakText: "Can you explain why you were late for class today?",
+        word: "explain",
+        answer: "explain",
+        options: ["explain", "expect", "explore", "express"],
+        meaning: "tushuntirmoq",
+        example: "Could you explain this grammar rule again?"
+      },
+      {
+        category: "verbs",
+        type: "meaning",
+        prompt: "What does 'achieve' mean?",
+        speakText: "achieve",
+        word: "achieve",
+        answer: "erishmoq (maqsadga)",
+        options: ["erishmoq (maqsadga)", "voz kechmoq", "yo'qotmoq", "kutmoq"],
+        meaning: "erishmoq (maqsadga)",
+        example: "You can achieve your goals if you work hard."
+      }
+    ];
+
+    /* =========================================================================
+       TELEGRAM MINI APP XAVFSIZ INITSIALIZATSIYASI
+       ========================================================================= */
+    const tg = window.Telegram?.WebApp;
+    try {
+      if (tg) {
+        tg.ready();
+        tg.expand();
+      }
+    } catch (e) {
+      // Oddiy brauzerda xatosiz davom etadi
+    }
+
+    function triggerHaptic(type) {
+      try {
+        if (tg && tg.HapticFeedback && typeof tg.HapticFeedback.notificationOccurred === "function") {
+          tg.HapticFeedback.notificationOccurred(type);
+        }
+      } catch (e) {
+        // E'tiborsiz qoldirish
+      }
+    }
+
+    /* =========================================================================
+       WEB AUDIO API — OVOZ EFFEKTLARI
+       ========================================================================= */
+    let soundEnabled = true;
+    let audioCtx = null;
+
+    function getAudioCtx() {
+      if (!audioCtx) {
+        const AudioContext = window.AudioContext || window.webkitAudioContext;
+        if (AudioContext) audioCtx = new AudioContext();
+      }
+      if (audioCtx && audioCtx.state === "suspended") {
+        audioCtx.resume();
+      }
+      return audioCtx;
+    }
+
+    function playTone(freq, duration, type = "sine", startTimeOffset = 0, volume = 0.14) {
+      if (!soundEnabled) return;
+      try {
+        const ctx = getAudioCtx();
+        if (!ctx) return;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, ctx.currentTime + startTimeOffset);
+
+        gain.gain.setValueAtTime(0.001, ctx.currentTime + startTimeOffset);
+        gain.gain.exponentialRampToValueAtTime(volume, ctx.currentTime + startTimeOffset + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + startTimeOffset + duration);
+
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(ctx.currentTime + startTimeOffset);
+        osc.stop(ctx.currentTime + startTimeOffset + duration);
+      } catch (e) {
+        // Audio qo'llab-quvvatlanmasa jim qoladi
+      }
+    }
+
+    function playSoundCorrect() {
+      playTone(523.25, 0.16, "triangle", 0, 0.15);   // C5
+      playTone(659.25, 0.22, "triangle", 0.08, 0.15); // E5
+      playTone(783.99, 0.28, "triangle", 0.16, 0.14); // G5
+    }
+
+    function playSoundWrong() {
+      playTone(220, 0.18, "sawtooth", 0, 0.09);
+      playTone(175, 0.24, "sawtooth", 0.1, 0.08);
+    }
+
+    function playSoundVictory() {
+      const notes = [523.25, 659.25, 783.99, 1046.5];
+      notes.forEach((n, idx) => {
+        playTone(n, 0.28, "triangle", idx * 0.11, 0.15);
+      });
+    }
+
+    function toggleSound() {
+      soundEnabled = !soundEnabled;
+      const icon = soundEnabled ? "🔊" : "🔇";
+      document.getElementById("btn-sound-start").textContent = icon;
+      document.getElementById("btn-sound-game").textContent = icon;
+      if (soundEnabled) playTone(600, 0.1, "sine", 0, 0.08);
+    }
+
+    /* =========================================================================
+       TALAFFUZ (SpeechSynthesis)
+       ========================================================================= */
+    function speakText(text) {
+      try {
+        if (!("speechSynthesis" in window)) {
+          showToast("Brauzeringizda talaffuz funksiyasi mavjud emas");
+          return;
+        }
+        window.speechSynthesis.cancel();
+        const utter = new SpeechSynthesisUtterance(text);
+        utter.lang = "en-US";
+        utter.rate = 0.92;
+        window.speechSynthesis.speak(utter);
+      } catch (e) {
+        showToast("Talaffuzni ijro etib bo'lmadi");
+      }
+    }
+
+    function speakCurrentPrompt() {
+      const q = state.questions[state.currentIndex];
+      if (q) speakText(q.speakText || q.word);
+    }
+
+    /* =========================================================================
+       O'YIN HOLATI (STATE)
+       ========================================================================= */
+    const QUESTION_TIME = 20; // soniya
+    const HIGH_SCORE_KEY = "wordquest_a2b1_highscore";
+
+    const state = {
+      mode: "mixed",
+      questions: [],
+      currentIndex: 0,
+      score: 0,
+      correctCount: 0,
+      streak: 0,
+      bestStreak: 0,
+      mistakes: [],
+      answered: false,
+      timeLeft: QUESTION_TIME,
+      timerInterval: null,
+      mistakesOpen: true
+    };
+
+    /* =========================================================================
+       YORDAMCHI FUNKSIYALAR
+       ========================================================================= */
+    function shuffleArray(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function showScreen(id) {
+      document.querySelectorAll(".screen").forEach((s) => s.classList.remove("active"));
+      document.getElementById(id).classList.add("active");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      clearTimeout(el._t);
+      el._t = setTimeout(() => el.classList.remove("show"), 2200);
+    }
+
+    function showFloatingPoints(points) {
+      const el = document.createElement("div");
+      el.className = "float-points font-display font-black text-2xl text-emerald-600 drop-shadow-sm";
+      el.textContent = `+${points}`;
+      document.body.appendChild(el);
+      setTimeout(() => el.remove(), 980);
+    }
+
+    function loadHighScore() {
+      try {
+        const saved = parseInt(localStorage.getItem(HIGH_SCORE_KEY) || "0", 10);
+        document.getElementById("high-score-display").textContent = isNaN(saved) ? 0 : saved;
+      } catch (e) {
+        document.getElementById("high-score-display").textContent = "0";
+      }
+    }
+
+    function saveHighScore(score) {
+      try {
+        const current = parseInt(localStorage.getItem(HIGH_SCORE_KEY) || "0", 10) || 0;
+        if (score > current) {
+          localStorage.setItem(HIGH_SCORE_KEY, String(score));
+        }
+        loadHighScore();
+      } catch (e) {
+        // localStorage cheklangan bo'lsa jim qoladi
+      }
+    }
+
+    /* =========================================================================
+       MAVZU TANLASH VA O'YINNI BOSHLASH
+       ========================================================================= */
+    function selectMode(mode) {
+      state.mode = mode;
+      document.querySelectorAll(".mode-card").forEach((card) => {
+        const isSelected = card.dataset.mode === mode;
+        card.classList.toggle("selected", isSelected);
+        const check = card.querySelector(".mode-check");
+        if (isSelected) {
+          check.className = "mode-check w-5 h-5 rounded-full border-2 border-indigo-600 bg-indigo-600 text-white flex items-center justify-center text-xs font-bold";
+        } else {
+          check.className = "mode-check w-5 h-5 rounded-full border-2 border-slate-300 bg-white text-transparent flex items-center justify-center text-xs font-bold";
+        }
+      });
+    }
+
+    function startGame() {
+      let pool = [];
+      if (state.mode === "mixed") {
+        pool = shuffleArray(QUESTIONS).slice(0, 10);
+      } else {
+        pool = shuffleArray(QUESTIONS.filter((q) => q.category === state.mode));
+      }
+
+      state.questions = pool;
+      state.currentIndex = 0;
+      state.score = 0;
+      state.correctCount = 0;
+      state.streak = 0;
+      state.bestStreak = 0;
+      state.mistakes = [];
+      state.answered = false;
+
+      showScreen("screen-game");
+      renderQuestion();
+    }
+
+    function quitToStart() {
+      clearInterval(state.timerInterval);
+      if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+      loadHighScore();
+      showScreen("screen-start");
+    }
+
+    /* =========================================================================
+       SAVOLNI CHIZISH VA TAYMER
+       ========================================================================= */
+    function renderQuestion() {
+      clearInterval(state.timerInterval);
+      state.answered = false;
+      state.timeLeft = QUESTION_TIME;
+
+      const q = state.questions[state.currentIndex];
+      const total = state.questions.length;
+
+      // HUD yangilash
+      document.getElementById("hud-progress-text").textContent = `${state.currentIndex + 1} / ${total}`;
+      document.getElementById("hud-progress-bar").style.width = `${((state.currentIndex + 1) / total) * 100}%`;
+      document.getElementById("hud-score").textContent = state.score;
+
+      const streakEl = document.getElementById("hud-streak");
+      if (state.streak >= 2) {
+        streakEl.textContent = `🔥 x${state.streak}`;
+        streakEl.classList.remove("hidden");
+      } else {
+        streakEl.classList.add("hidden");
+      }
+
+      // Savol turi va matni
+      const badge = document.getElementById("q-type-badge");
+      if (q.type === "blank") {
+        badge.textContent = "✏️ Gapni to'ldiring";
+        badge.className = "inline-flex items-center px-2.5 py-1 rounded-full text-xs font-extrabold bg-indigo-50 text-indigo-700";
+        document.getElementById("q-prompt").innerHTML = q.prompt.replace(
+          "___",
+          '<span class="blank-pill" id="blank-slot">___</span>'
+        );
+      } else {
+        badge.textContent = "💡 Ma'nosini toping";
+        badge.className = "inline-flex items-center px-2.5 py-1 rounded-full text-xs font-extrabold bg-emerald-50 text-emerald-700";
+        document.getElementById("q-prompt").textContent = q.prompt;
+      }
+
+      // Feedback va keyingi tugmani yashirish
+      document.getElementById("feedback-drawer").classList.add("hidden");
+      document.getElementById("next-btn-wrap").classList.add("hidden");
+
+      // Variantlarni aralashtirish va chizish
+      const shuffledOptions = shuffleArray(q.options);
+      const letters = ["A", "B", "C", "D"];
+      const container = document.getElementById("options-container");
+      container.innerHTML = "";
+
+      shuffledOptions.forEach((opt, idx) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.dataset.value = opt;
+        btn.className =
+          "option-btn btn-tactile w-full text-left p-3.5 rounded-2xl bg-white border-2 border-slate-200 hover:border-indigo-300 hover:bg-indigo-50/40 flex items-center gap-3 shadow-sm";
+        btn.innerHTML = `
+          <span class="opt-letter w-8 h-8 rounded-xl bg-slate-100 text-slate-600 font-extrabold text-sm flex items-center justify-center shrink-0">
+            ${letters[idx]}
+          </span>
+          <span class="font-bold text-slate-800 text-sm sm:text-base flex-1">${opt}</span>
+          <span class="opt-status text-lg"></span>
+        `;
+        btn.onclick = () => handleAnswer(opt, btn);
+        container.appendChild(btn);
+      });
+
+      startTimer();
+    }
+
+    function startTimer() {
+      const bar = document.getElementById("timer-bar");
+      const text = document.getElementById("timer-text");
+      bar.style.width = "100%";
+      bar.className = "h-full bg-emerald-500 rounded-full";
+      text.textContent = `${QUESTION_TIME}s`;
+
+      const startTime = Date.now();
+      const totalMs = QUESTION_TIME * 1000;
+
+      state.timerInterval = setInterval(() => {
+        const elapsed = Date.now() - startTime;
+        const remainingMs = Math.max(0, totalMs - elapsed);
+        state.timeLeft = Math.ceil(remainingMs / 1000);
+        const pct = (remainingMs / totalMs) * 100;
+
+        bar.style.width = `${pct}%`;
+        text.textContent = `${state.timeLeft}s`;
+
+        if (pct <= 25) {
+          bar.className = "h-full bg-rose-500 rounded-full";
+        } else if (pct <= 55) {
+          bar.className = "h-full bg-amber-400 rounded-full";
+        }
+
+        if (remainingMs <= 0) {
+          clearInterval(state.timerInterval);
+          handleTimeout();
+        }
+      }, 100);
+    }
+
+    /* =========================================================================
+       JAVOBNI TEKSHIRISH
+       ========================================================================= */
+    function handleAnswer(selectedValue, clickedBtn) {
+      if (state.answered) return;
+      state.answered = true;
+      clearInterval(state.timerInterval);
+
+      const q = state.questions[state.currentIndex];
+      const isCorrect = selectedValue === q.answer;
+
+      // Bo'sh joyni to'ldirib ko'rsatish
+      const blankSlot = document.getElementById("blank-slot");
+      if (blankSlot) {
+        blankSlot.textContent = q.answer;
+      }
+
+      // Barcha tugmalarni bloklash va ranglash
+      const allBtns = document.querySelectorAll(".option-btn");
+      allBtns.forEach((btn) => {
+        btn.disabled = true;
+        const val = btn.dataset.value;
+        const letterEl = btn.querySelector(".opt-letter");
+        const statusEl = btn.querySelector(".opt-status");
+
+        if (val === q.answer) {
+          btn.className =
+            "option-btn w-full text-left p-3.5 rounded-2xl bg-emerald-50 border-2 border-emerald-500 flex items-center gap-3 shadow-sm";
+          letterEl.className =
+            "opt-letter w-8 h-8 rounded-xl bg-emerald-500 text-white font-extrabold text-sm flex items-center justify-center shrink-0";
+          statusEl.textContent = "✓";
+        } else if (btn === clickedBtn && !isCorrect) {
+          btn.className =
+            "option-btn animate-shake w-full text-left p-3.5 rounded-2xl bg-rose-50 border-2 border-rose-500 flex items-center gap-3 shadow-sm";
+          letterEl.className =
+            "opt-letter w-8 h-8 rounded-xl bg-rose-500 text-white font-extrabold text-sm flex items-center justify-center shrink-0";
+          statusEl.textContent = "✕";
+        } else {
+          btn.classList.add("opacity-55");
+        }
+      });
+
+      let earnedPoints = 0;
+      if (isCorrect) {
+        state.correctCount++;
+        state.streak++;
+        if (state.streak > state.bestStreak) state.bestStreak = state.streak;
+
+        // Ball hisoblash: +10 asosiy + tezlik bonusi + seriya bonusi
+        const speedBonus = Math.ceil(state.timeLeft / 4); // 0..5
+        const streakBonus = state.streak >= 2 ? Math.min((state.streak - 1) * 2, 10) : 0;
+        earnedPoints = 10 + speedBonus + streakBonus;
+        state.score += earnedPoints;
+
+        document.getElementById("hud-score").textContent = state.score;
+        playSoundCorrect();
+        triggerHaptic("success");
+        showFloatingPoints(earnedPoints);
+      } else {
+        state.streak = 0;
+        state.mistakes.push(q);
+        playSoundWrong();
+        triggerHaptic("error");
+      }
+
+      showFeedbackDrawer(q, isCorrect, earnedPoints, false);
+    }
+
+    function handleTimeout() {
+      if (state.answered) return;
+      state.answered = true;
+
+      const q = state.questions[state.currentIndex];
+      state.streak = 0;
+      state.mistakes.push(q);
+
+      const blankSlot = document.getElementById("blank-slot");
+      if (blankSlot) blankSlot.textContent = q.answer;
+
+      document.querySelectorAll(".option-btn").forEach((btn) => {
+        btn.disabled = true;
+        if (btn.dataset.value === q.answer) {
+          btn.className =
+            "option-btn w-full text-left p-3.5 rounded-2xl bg-emerald-50 border-2 border-emerald-500 flex items-center gap-3 shadow-sm";
+          btn.querySelector(".opt-letter").className =
+            "opt-letter w-8 h-8 rounded-xl bg-emerald-500 text-white font-extrabold text-sm flex items-center justify-center shrink-0";
+          btn.querySelector(".opt-status").textContent = "✓";
+        } else {
+          btn.classList.add("opacity-55");
+        }
+      });
+
+      playSoundWrong();
+      triggerHaptic("error");
+      showFeedbackDrawer(q, false, 0, true);
+    }
+
+    function showFeedbackDrawer(q, isCorrect, earnedPoints, isTimeout) {
+      const drawer = document.getElementById("feedback-drawer");
+      const icon = document.getElementById("fb-icon");
+      const title = document.getElementById("fb-title");
+      const pointsBadge = document.getElementById("fb-points-badge");
+
+      drawer.classList.remove("hidden", "bg-emerald-50", "border-emerald-200", "bg-rose-50", "border-rose-200");
+
+      if (isCorrect) {
+        drawer.classList.add("bg-emerald-50", "border-emerald-200");
+        icon.textContent = "✅";
+        title.textContent = "Barakalla! To'g'ri javob";
+        title.className = "font-extrabold text-sm text-emerald-800";
+        pointsBadge.textContent = `+${earnedPoints} ball`;
+        pointsBadge.classList.remove("hidden");
+      } else {
+        drawer.classList.add("bg-rose-50", "border-rose-200");
+        icon.textContent = isTimeout ? "⏱️" : "❌";
+        title.textContent = isTimeout ? "Vaqt tugadi!" : "Xato javob, eslab qoling:";
+        title.className = "font-extrabold text-sm text-rose-800";
+        pointsBadge.classList.add("hidden");
+      }
+
+      document.getElementById("fb-word").textContent = q.word;
+      document.getElementById("fb-meaning").textContent = q.meaning;
+      document.getElementById("fb-example").textContent = q.example;
+
+      const isLast = state.currentIndex === state.questions.length - 1;
+      document.getElementById("btn-next").innerHTML = isLast
+        ? "<span>Natijani ko'rish →</span>"
+        : "<span>Keyingi savol →</span>";
+      document.getElementById("next-btn-wrap").classList.remove("hidden");
+    }
+
+    function nextQuestion() {
+      if (state.currentIndex < state.questions.length - 1) {
+        state.currentIndex++;
+        renderQuestion();
+      } else {
+        showResults();
+      }
+    }
+
+    /* =========================================================================
+       NATIJALAR EKRANI
+       ========================================================================= */
+    function showResults() {
+      clearInterval(state.timerInterval);
+      saveHighScore(state.score);
+      playSoundVictory();
+
+      const total = state.questions.length;
+      const accuracy = Math.round((state.correctCount / total) * 100);
+
+      // Yulduzchalar soni
+      let stars = 1;
+      let title = "Yana mashq qilaylik!";
+      let subtitle = "Xato qilingan so'zlarni ko'rib chiqib, qayta urinib ko'ring.";
+
+      if (accuracy >= 90) {
+        stars = 3;
+        title = "Ajoyib natija!";
+        subtitle = "Siz A2–B1 so'zlarini juda zo'r bilasiz!";
+      } else if (accuracy >= 60) {
+        stars = 2;
+        title = "Yaxshi harakat!";
+        subtitle = "Biroz mashq qilsangiz, 100% natijaga erishasiz.";
+      }
+
+      const starsContainer = document.getElementById("stars-container");
+      starsContainer.innerHTML = "";
+      for (let i = 1; i <= 3; i++) {
+        const span = document.createElement("span");
+        span.className = "star-pop";
+        span.style.animationDelay = `${(i - 1) * 0.16}s`;
+        span.textContent = i <= stars ? "⭐" : "☆";
+        if (i > stars) span.classList.add("text-slate-300");
+        starsContainer.appendChild(span);
+      }
+
+      document.getElementById("res-title").textContent = title;
+      document.getElementById("res-subtitle").textContent = subtitle;
+      document.getElementById("res-score").textContent = state.score;
+      document.getElementById("res-accuracy").textContent = `${accuracy}%`;
+      document.getElementById("res-streak").textContent = state.bestStreak;
+
+      // Xatolar ro'yxati
+      document.getElementById("mistakes-count").textContent = state.mistakes.length;
+      const listWrap = document.getElementById("mistakes-list-wrap");
+      listWrap.innerHTML = "";
+
+      if (state.mistakes.length === 0) {
+        listWrap.innerHTML = `
+          <div class="text-center py-5">
+            <div class="text-3xl mb-1">🏆</div>
+            <div class="font-extrabold text-emerald-700 text-sm">Birorta ham xato yo'q!</div>
+            <div class="text-xs text-slate-500 mt-0.5">Barcha so'zlarni to'g'ri topdingiz.</div>
+          </div>
+        `;
+      } else {
+        state.mistakes.forEach((m) => {
+          const item = document.createElement("div");
+          item.className = "p-3 rounded-2xl bg-slate-50 border border-slate-200/80";
+          item.innerHTML = `
+            <div class="flex items-center justify-between gap-2 mb-1">
+              <span class="font-extrabold text-slate-900 text-sm">${m.word}</span>
+              <span class="text-xs font-bold text-indigo-700 bg-indigo-50 px-2 py-0.5 rounded-full">${m.meaning}</span>
+            </div>
+            <div class="text-xs text-slate-500 italic">"${m.example}"</div>
+          `;
+          listWrap.appendChild(item);
+        });
+      }
+
+      state.mistakesOpen = true;
+      listWrap.classList.remove("hidden");
+      document.getElementById("mistakes-chevron").textContent = "▼";
+
+      showScreen("screen-results");
+    }
+
+    function toggleMistakesList() {
+      state.mistakesOpen = !state.mistakesOpen;
+      const wrap = document.getElementById("mistakes-list-wrap");
+      const chev = document.getElementById("mistakes-chevron");
+      wrap.classList.toggle("hidden", !state.mistakesOpen);
+      chev.textContent = state.mistakesOpen ? "▼" : "▶";
+    }
+
+    function playAgain() {
+      startGame();
+    }
+
+    function shareResults() {
+      const total = state.questions.length;
+      const accuracy = Math.round((state.correctCount / total) * 100);
+      const summary =
+        `🦉 WordQuest (A2–B1 Ingliz tili)\n` +
+        `⭐ Ball: ${state.score}\n` +
+        `🎯 Aniqlik: ${accuracy}% (${state.correctCount}/${total})\n` +
+        `🔥 Eng uzun seriya: ${state.bestStreak}\n` +
+        `Sen ham sinab ko'r!`;
+
+      // iFrame va Telegram muhitida ishonchli nusxa olish
+      try {
+        const textarea = document.createElement("textarea");
+        textarea.value = summary;
+        textarea.style.position = "fixed";
+        textarea.style.opacity = "0";
+        document.body.appendChild(textarea);
+        textarea.select();
+        document.execCommand("copy");
+        document.body.removeChild(textarea);
+        showToast("Natija nusxalandi! Telegramda ulashishingiz mumkin 📤");
+      } catch (e) {
+        showToast("Nusxa olib bo'lmadi");
+      }
+    }
+
+    // Sahifa yuklanganda eng yaxshi natijani ko'rsatish
+    window.onload = function () {
+      loadHighScore();
+    };
+  </script>
+</body>
+</html>
