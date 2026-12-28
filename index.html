@@ -10,7 +10,7 @@
       --primary: #4F46E5;
       --primary-dark: #4338CA;
       --primary-soft: #EEF2FF;
-      --bg: #F3F4F6;
+      --bg: #E7EFFB;
       --card: #FFFFFF;
       --text: #111827;
       --muted: #6B7280;
@@ -27,7 +27,8 @@
 
     body {
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
-      background: var(--bg);
+      background: linear-gradient(180deg, #DFEAF9 0%, #EDF3FC 55%, #F4F7FC 100%);
+      background-attachment: fixed;
       color: var(--text);
       min-height: 100vh;
       padding-bottom: 84px;
@@ -35,6 +36,16 @@
     }
 
     .hidden { display: none !important; }
+
+    /* Snow Canvas Overlay */
+    #snowCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 9000;
+    }
 
     .screen-center {
       min-height: 100vh;
@@ -44,6 +55,8 @@
       justify-content: center;
       padding: 24px;
       text-align: center;
+      position: relative;
+      z-index: 1;
     }
 
     .spinner {
@@ -172,20 +185,46 @@
       max-width: 560px;
       margin: 0 auto;
       padding: 14px 14px 24px;
+      position: relative;
+      z-index: 1;
     }
 
     .top-bar {
-      background: linear-gradient(135deg, #4F46E5, #6366F1);
+      background: linear-gradient(135deg, #3730A3, #4F46E5 55%, #3B82F6);
       color: #fff;
       border-radius: 20px;
       padding: 16px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 12px;
+      gap: 10px;
       margin-bottom: 16px;
-      box-shadow: 0 8px 20px rgba(79, 70, 229, 0.22);
+      box-shadow: 0 8px 22px rgba(79, 70, 229, 0.25);
     }
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+    .snow-toggle {
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      border: none;
+      background: rgba(255,255,255,0.2);
+      color: #fff;
+      font-size: 17px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: opacity 0.2s, transform 0.12s;
+      backdrop-filter: blur(4px);
+    }
+    .snow-toggle:active { transform: scale(0.92); }
+    .snow-toggle.off { opacity: 0.45; }
+
     .user-mini {
       display: flex;
       align-items: center;
@@ -222,13 +261,13 @@
     .user-grade { font-size: 12px; opacity: 0.9; margin-top: 2px; }
     .score-pill {
       background: rgba(255,255,255,0.18);
-      padding: 8px 12px;
-      border-radius: 14px;
+      padding: 7px 11px;
+      border-radius: 13px;
       text-align: center;
       flex-shrink: 0;
       backdrop-filter: blur(4px);
     }
-    .score-pill .val { font-size: 17px; font-weight: 800; line-height: 1.1; }
+    .score-pill .val { font-size: 16px; font-weight: 800; line-height: 1.1; }
     .score-pill .lbl { font-size: 10px; text-transform: uppercase; letter-spacing: 0.4px; opacity: 0.9; }
 
     .section-title {
@@ -275,7 +314,7 @@
 
     .progress-track {
       height: 6px;
-      background: #EEF2F7;
+      background: #E2E8F0;
       border-radius: 999px;
       overflow: hidden;
       margin-top: 11px;
@@ -322,8 +361,50 @@
       box-shadow: var(--shadow);
       margin-bottom: 14px;
     }
-    .quiz-topic-tag { font-size: 12px; font-weight: 700; color: var(--primary); margin-bottom: 8px; }
-    .quiz-question { font-size: 18px; font-weight: 700; line-height: 1.4; color: var(--text); }
+    .quiz-topic-tag { font-size: 12px; font-weight: 700; color: var(--primary); margin-bottom: 10px; }
+    .quiz-question {
+      font-size: 17.5px;
+      font-weight: 400;
+      line-height: 1.55;
+      color: #1F2937;
+    }
+
+    /* Rich text styles from Google Sheets */
+    .quiz-question b,
+    .option-text b,
+    .mistake-q b,
+    .mistake-ans b,
+    .explain-box b { font-weight: 800; }
+
+    .quiz-question i,
+    .option-text i,
+    .mistake-q i,
+    .explain-box i { font-style: italic; }
+
+    .quiz-question u,
+    .option-text u,
+    .mistake-q u,
+    .explain-box u {
+      text-decoration: underline;
+      text-underline-offset: 3px;
+      text-decoration-thickness: 1.8px;
+    }
+
+    .quiz-question s,
+    .option-text s,
+    .mistake-q s,
+    .explain-box s { text-decoration: line-through; }
+
+    .hl-word {
+      background: #EEF2FF;
+      color: #4338CA;
+      border-bottom: 2px solid #4F46E5;
+      padding: 1px 6px;
+      border-radius: 6px;
+      font-weight: 800;
+      box-decoration-break: clone;
+      -webkit-box-decoration-break: clone;
+    }
 
     .options-list { display: flex; flex-direction: column; gap: 10px; margin-bottom: 14px; }
     .option-btn {
@@ -334,7 +415,7 @@
       border-radius: 14px;
       padding: 14px 15px;
       font-size: 15px;
-      font-weight: 600;
+      font-weight: 500;
       color: var(--text);
       cursor: pointer;
       display: flex;
@@ -497,10 +578,10 @@
       border-radius: 6px;
       margin-bottom: 6px;
     }
-    .mistake-q { font-size: 14px; font-weight: 700; margin-bottom: 6px; }
+    .mistake-q { font-size: 14px; font-weight: 400; margin-bottom: 6px; line-height: 1.5; }
     .mistake-ans { font-size: 13px; margin-bottom: 3px; }
     .mistake-ans.bad { color: var(--danger); }
-    .mistake-ans.good { color: #059669; font-weight: 700; }
+    .mistake-ans.good { color: #059669; font-weight: 600; }
     .mistake-note { font-size: 12.5px; color: var(--muted); margin-top: 5px; }
 
     .empty-state {
@@ -518,7 +599,7 @@
       bottom: 0;
       left: 0;
       right: 0;
-      background: rgba(255, 255, 255, 0.96);
+      background: rgba(255, 255, 255, 0.94);
       backdrop-filter: blur(10px);
       border-top: 1px solid var(--border);
       display: flex;
@@ -546,6 +627,7 @@
 </head>
 <body>
 
+  <canvas id="snowCanvas"></canvas>
   <div id="toast" class="toast"></div>
 
   <!-- Loading -->
@@ -565,7 +647,7 @@
   <!-- Onboarding -->
   <div id="onboardingScreen" class="screen-center hidden">
     <div class="auth-card">
-      <div class="brand-badge">📘 EasyEnglish</div>
+      <div class="brand-badge">❄️ EasyEnglish</div>
       <h1>Xush kelibsiz!</h1>
       <p>O‘yinni boshlash uchun ismingizni yozing va sinfingizni tanlang.</p>
 
@@ -591,9 +673,12 @@
             <div id="topGrade" class="user-grade">7-sinf</div>
           </div>
         </div>
-        <div class="score-pill">
-          <div id="topPoints" class="val">0</div>
-          <div class="lbl">Ball</div>
+        <div class="top-actions">
+          <button id="snowToggleBtn" class="snow-toggle" title="Qor effekti" onclick="toggleSnow()">❄️</button>
+          <div class="score-pill">
+            <div id="topPoints" class="val">0</div>
+            <div class="lbl">Ball</div>
+          </div>
         </div>
       </div>
 
@@ -746,6 +831,150 @@
       quiz: null
     };
 
+    // ================= SNOW EFFECT =================
+    const snow = {
+      canvas: document.getElementById('snowCanvas'),
+      ctx: null,
+      flakes: [],
+      enabled: localStorage.getItem('easy_english_snow') !== 'off',
+      rafId: null,
+      width: 0,
+      height: 0
+    };
+
+    function initSnow() {
+      snow.ctx = snow.canvas.getContext('2d');
+      resizeSnow();
+      window.addEventListener('resize', resizeSnow);
+      document.addEventListener('visibilitychange', () => {
+        if (document.hidden) stopSnowLoop();
+        else if (snow.enabled) startSnowLoop();
+      });
+
+      const count = Math.min(55, Math.max(32, Math.floor(window.innerWidth / 9)));
+      snow.flakes = [];
+      for (let i = 0; i < count; i++) {
+        snow.flakes.push(createFlake(true));
+      }
+      updateSnowButton();
+      if (snow.enabled) startSnowLoop();
+    }
+
+    function resizeSnow() {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      snow.width = window.innerWidth;
+      snow.height = window.innerHeight;
+      snow.canvas.width = snow.width * dpr;
+      snow.canvas.height = snow.height * dpr;
+      if (snow.ctx) snow.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+
+    function createFlake(randomY) {
+      const isStar = Math.random() < 0.38;
+      return {
+        x: Math.random() * snow.width,
+        y: randomY ? Math.random() * snow.height : -14,
+        r: isStar ? (4 + Math.random() * 4.5) : (2 + Math.random() * 3.2),
+        speedY: 0.55 + Math.random() * 1.15,
+        drift: 0.35 + Math.random() * 0.75,
+        phase: Math.random() * Math.PI * 2,
+        rot: Math.random() * Math.PI * 2,
+        rotSpeed: (Math.random() - 0.5) * 0.025,
+        alpha: 0.6 + Math.random() * 0.38,
+        isStar: isStar
+      };
+    }
+
+    function drawStarFlake(ctx, x, y, r, rot, alpha) {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.rotate(rot);
+      ctx.strokeStyle = `rgba(147, 197, 253, ${alpha})`;
+      ctx.fillStyle = `rgba(255, 255, 255, ${alpha})`;
+      ctx.lineWidth = 1.3;
+      ctx.lineCap = 'round';
+
+      for (let i = 0; i < 6; i++) {
+        ctx.beginPath();
+        ctx.moveTo(0, 0);
+        ctx.lineTo(0, -r);
+        ctx.stroke();
+        ctx.rotate(Math.PI / 3);
+      }
+
+      ctx.beginPath();
+      ctx.arc(0, 0, r * 0.24, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    function drawSnowFrame() {
+      if (!snow.enabled || !snow.ctx) return;
+      const ctx = snow.ctx;
+      ctx.clearRect(0, 0, snow.width, snow.height);
+
+      for (let i = 0; i < snow.flakes.length; i++) {
+        const f = snow.flakes[i];
+        f.y += f.speedY;
+        f.phase += 0.015;
+        f.x += Math.sin(f.phase) * f.drift;
+        f.rot += f.rotSpeed;
+
+        if (f.y > snow.height + 16) {
+          snow.flakes[i] = createFlake(false);
+          continue;
+        }
+        if (f.x > snow.width + 16) f.x = -12;
+        if (f.x < -16) f.x = snow.width + 12;
+
+        if (f.isStar) {
+          drawStarFlake(ctx, f.x, f.y, f.r, f.rot, f.alpha);
+        } else {
+          ctx.beginPath();
+          ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+          ctx.fillStyle = `rgba(255, 255, 255, ${f.alpha})`;
+          ctx.shadowColor = 'rgba(99, 149, 238, 0.55)';
+          ctx.shadowBlur = 4;
+          ctx.fill();
+          ctx.shadowBlur = 0;
+        }
+      }
+
+      snow.rafId = requestAnimationFrame(drawSnowFrame);
+    }
+
+    function startSnowLoop() {
+      if (snow.rafId) return;
+      snow.rafId = requestAnimationFrame(drawSnowFrame);
+    }
+
+    function stopSnowLoop() {
+      if (snow.rafId) {
+        cancelAnimationFrame(snow.rafId);
+        snow.rafId = null;
+      }
+    }
+
+    function updateSnowButton() {
+      const btn = document.getElementById('snowToggleBtn');
+      if (btn) btn.classList.toggle('off', !snow.enabled);
+    }
+
+    function toggleSnow() {
+      snow.enabled = !snow.enabled;
+      localStorage.setItem('easy_english_snow', snow.enabled ? 'on' : 'off');
+      updateSnowButton();
+      if (snow.enabled) {
+        startSnowLoop();
+        showToast('Qor effekti yoqildi ❄️');
+      } else {
+        stopSnowLoop();
+        if (snow.ctx) snow.ctx.clearRect(0, 0, snow.width, snow.height);
+        showToast('Qor effekti o‘chirildi');
+      }
+    }
+
+    // ================= APP HELPERS =================
     function getTelegramId() {
       const tgUser = tg && tg.initDataUnsafe && tg.initDataUnsafe.user;
       if (tgUser && tgUser.id) return String(tgUser.id);
@@ -782,6 +1011,19 @@
         .replace(/>/g, '&gt;')
         .replace(/"/g, '&quot;')
         .replace(/'/g, '&#039;');
+    }
+
+    function formatPlainFallback(str) {
+      return escapeHtml(str)
+        .replace(/\*\*(.+?)\*\*/g, '<span class="hl-word">$1</span>')
+        .replace(/\n/g, '<br>');
+    }
+
+    function renderRich(htmlStr, plainStr) {
+      if (htmlStr && String(htmlStr).trim()) {
+        return String(htmlStr).replace(/\*\*(.+?)\*\*/g, '<span class="hl-word">$1</span>');
+      }
+      return formatPlainFallback(plainStr || '');
     }
 
     let toastTimer = null;
@@ -924,6 +1166,7 @@
       document.getElementById('topName').textContent = state.user.ism;
       document.getElementById('topGrade').textContent = state.user.sinf + '-sinf';
       document.getElementById('topPoints').textContent = state.user.jami_ball || 0;
+      updateSnowButton();
     }
 
     function getGradeTopics(grade) {
@@ -1021,22 +1264,28 @@
       document.getElementById('quizCounter').textContent = `${qz.index + 1} / ${qz.items.length}`;
       document.getElementById('quizProgressFill').style.width = `${Math.round((qz.index / qz.items.length) * 100)}%`;
       document.getElementById('quizTopicTag').textContent = `${state.user.sinf}-sinf • ${qz.mavzu}`;
-      document.getElementById('quizQuestionText').textContent = item.savol;
+      document.getElementById('quizQuestionText').innerHTML = renderRich(item.savol_html, item.savol);
 
-      const rawOptions = [item.togri, item.xato1, item.xato2, item.xato3].filter(v => v && v.length > 0);
+      const rawOptions = [
+        { plain: item.togri, html: item.togri_html },
+        { plain: item.xato1, html: item.xato1_html },
+        { plain: item.xato2, html: item.xato2_html },
+        { plain: item.xato3, html: item.xato3_html }
+      ].filter(o => o.plain && o.plain.length > 0);
+
       const shuffled = shuffle(rawOptions);
 
       const optsEl = document.getElementById('quizOptions');
       optsEl.innerHTML = '';
-      shuffled.forEach((optText, i) => {
+      shuffled.forEach((optObj, i) => {
         const btn = document.createElement('button');
         btn.className = 'option-btn';
-        btn.dataset.opt = optText;
+        btn.dataset.opt = optObj.plain;
         btn.innerHTML = `
           <span class="option-letter">${LETTERS[i] || (i + 1)}</span>
-          <span>${escapeHtml(optText)}</span>
+          <span class="option-text">${renderRich(optObj.html, optObj.plain)}</span>
         `;
-        btn.onclick = () => selectAnswer(btn, optText, item);
+        btn.onclick = () => selectAnswer(btn, optObj, item);
         optsEl.appendChild(btn);
       });
 
@@ -1049,12 +1298,12 @@
       nextBtn.textContent = (qz.index + 1 < qz.items.length) ? 'Keyingi savol →' : 'Natijani ko‘rish';
     }
 
-    function selectAnswer(clickedBtn, chosenText, item) {
+    function selectAnswer(clickedBtn, chosenObj, item) {
       const qz = state.quiz;
       if (qz.answered) return;
       qz.answered = true;
 
-      const isCorrect = chosenText === item.togri;
+      const isCorrect = chosenObj.plain === item.togri;
       const allBtns = document.querySelectorAll('#quizOptions .option-btn');
       allBtns.forEach(b => {
         b.disabled = true;
@@ -1069,15 +1318,19 @@
         haptic('error');
         qz.mistakes.push({
           savol: item.savol,
-          tanlangan: chosenText,
+          savol_html: item.savol_html || '',
+          tanlangan: chosenObj.plain,
+          tanlangan_html: chosenObj.html || '',
           togri: item.togri,
-          izoh: item.izoh || ''
+          togri_html: item.togri_html || '',
+          izoh: item.izoh || '',
+          izoh_html: item.izoh_html || ''
         });
       }
 
       if (item.izoh) {
         const explainEl = document.getElementById('quizExplain');
-        explainEl.innerHTML = `<strong>💡 Izoh:</strong>${escapeHtml(item.izoh)}`;
+        explainEl.innerHTML = `<strong>💡 Izoh:</strong>${renderRich(item.izoh_html, item.izoh)}`;
         explainEl.classList.remove('hidden');
       }
 
@@ -1272,10 +1525,10 @@
       return `
         <div class="mistake-item">
           ${showTopic && m.mavzu ? `<div class="mistake-topic">${escapeHtml(m.mavzu)}</div>` : ''}
-          <div class="mistake-q">${escapeHtml(m.savol)}</div>
-          <div class="mistake-ans bad">✗ Sizning javobingiz: ${escapeHtml(m.tanlangan)}</div>
-          <div class="mistake-ans good">✓ To‘g‘ri javob: ${escapeHtml(m.togri)}</div>
-          ${m.izoh ? `<div class="mistake-note">💡 ${escapeHtml(m.izoh)}</div>` : ''}
+          <div class="mistake-q">${renderRich(m.savol_html, m.savol)}</div>
+          <div class="mistake-ans bad">✗ Sizning javobingiz: ${renderRich(m.tanlangan_html, m.tanlangan)}</div>
+          <div class="mistake-ans good">✓ To‘g‘ri javob: ${renderRich(m.togri_html, m.togri)}</div>
+          ${m.izoh ? `<div class="mistake-note">💡 ${renderRich(m.izoh_html, m.izoh)}</div>` : ''}
         </div>
       `;
     }
@@ -1391,6 +1644,7 @@
       }
     }
 
+    initSnow();
     initApp();
   </script>
 </body>
