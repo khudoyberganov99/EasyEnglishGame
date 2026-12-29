@@ -8,26 +8,30 @@
   <style>
     :root {
       --primary: #4F46E5;
-      --primary-dark: #4338CA;
+      --primary-dark: #3730A3;
       --primary-soft: #EEF2FF;
-      --bg: #E7EFFB;
+      --bg: #F6F8FC;
       --card: #FFFFFF;
       --text: #111827;
       --muted: #6B7280;
-      --border: #E5E7EB;
+      --border: rgba(79, 70, 229, 0.24);
+      --border-strong: rgba(67, 56, 202, 0.38);
+      --btn-shadow: rgba(55, 48, 163, 0.28);
       --success: #10B981;
+      --success-dark: #059669;
       --success-bg: #ECFDF5;
       --danger: #EF4444;
+      --danger-dark: #DC2626;
       --danger-bg: #FEF2F2;
       --radius: 16px;
-      --shadow: 0 2px 10px rgba(17, 24, 39, 0.06);
+      --shadow: 0 3px 12px rgba(79, 70, 229, 0.06);
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
 
     body {
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
-      background: linear-gradient(180deg, #DFEAF9 0%, #EDF3FC 55%, #F4F7FC 100%);
+      background: linear-gradient(180deg, #F5F7FC 0%, #FAFBFD 55%, #F2F5FB 100%);
       background-attachment: fixed;
       color: var(--text);
       min-height: 100vh;
@@ -99,7 +103,8 @@
       max-width: 420px;
       padding: 28px 22px;
       border-radius: 22px;
-      box-shadow: var(--shadow);
+      border: 1px solid var(--border);
+      box-shadow: 0 6px 24px rgba(79, 70, 229, 0.08);
       text-align: left;
     }
     .brand-badge {
@@ -112,6 +117,7 @@
       font-size: 13px;
       padding: 6px 12px;
       border-radius: 999px;
+      border: 1px solid var(--border);
       margin-bottom: 14px;
     }
     .auth-card h1 { font-size: 22px; margin-bottom: 6px; }
@@ -127,16 +133,20 @@
     .input {
       width: 100%;
       padding: 13px 14px;
-      border: 1.5px solid var(--border);
+      border: 1px solid var(--border);
       border-radius: 12px;
       font-size: 15px;
       outline: none;
-      transition: border-color 0.2s;
+      transition: border-color 0.2s, box-shadow 0.2s;
       background: #fff;
       color: var(--text);
     }
-    .input:focus { border-color: var(--primary); }
+    .input:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.12);
+    }
 
+    /* 3D Grade Buttons */
     .grade-grid {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
@@ -146,40 +156,62 @@
     }
     .grade-btn {
       padding: 12px 8px;
-      border-radius: 12px;
-      border: 1.5px solid var(--border);
+      border-radius: 13px;
+      border: 1px solid var(--border);
       background: #fff;
       font-size: 14px;
-      font-weight: 600;
+      font-weight: 700;
       color: var(--text);
       cursor: pointer;
-      transition: all 0.15s;
+      box-shadow: 0 3px 0 var(--btn-shadow), 0 4px 10px rgba(79, 70, 229, 0.08);
+      transition: transform 0.08s ease, box-shadow 0.08s ease, background 0.15s, border-color 0.15s;
+    }
+    .grade-btn:active {
+      transform: translateY(2px);
+      box-shadow: 0 1px 0 var(--btn-shadow);
     }
     .grade-btn.active {
       border-color: var(--primary);
       background: var(--primary-soft);
       color: var(--primary);
+      box-shadow: 0 3px 0 rgba(79, 70, 229, 0.42);
     }
 
+    /* 3D Primary & Secondary Buttons */
     .btn {
       width: 100%;
       padding: 14px 16px;
-      border: none;
       border-radius: 14px;
       font-size: 15px;
       font-weight: 700;
       cursor: pointer;
-      transition: transform 0.1s, opacity 0.15s, background 0.15s;
+      transition: transform 0.08s ease, box-shadow 0.08s ease, opacity 0.15s, background 0.15s;
       display: inline-flex;
       align-items: center;
       justify-content: center;
       gap: 8px;
     }
-    .btn:active { transform: scale(0.98); }
     .btn:disabled { opacity: 0.6; cursor: not-allowed; }
-    .btn-primary { background: var(--primary); color: #fff; }
-    .btn-primary:hover { background: var(--primary-dark); }
-    .btn-secondary { background: var(--primary-soft); color: var(--primary); }
+    .btn-primary {
+      background: linear-gradient(180deg, #5B54EE 0%, #4F46E5 100%);
+      color: #fff;
+      border: 1px solid rgba(55, 48, 163, 0.6);
+      box-shadow: 0 4px 0 #3730A3, 0 8px 16px rgba(79, 70, 229, 0.24);
+    }
+    .btn-primary:active:not(:disabled) {
+      transform: translateY(3px);
+      box-shadow: 0 1px 0 #3730A3, 0 3px 6px rgba(79, 70, 229, 0.2);
+    }
+    .btn-secondary {
+      background: var(--primary-soft);
+      color: var(--primary);
+      border: 1px solid var(--border-strong);
+      box-shadow: 0 4px 0 rgba(79, 70, 229, 0.26), 0 6px 12px rgba(79, 70, 229, 0.08);
+    }
+    .btn-secondary:active:not(:disabled) {
+      transform: translateY(3px);
+      box-shadow: 0 1px 0 rgba(79, 70, 229, 0.26);
+    }
 
     .container {
       max-width: 560px;
@@ -193,47 +225,51 @@
       background: linear-gradient(135deg, #3730A3, #4F46E5 55%, #3B82F6);
       color: #fff;
       border-radius: 20px;
-      padding: 16px;
+      padding: 15px 14px;
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 10px;
       margin-bottom: 16px;
-      box-shadow: 0 8px 22px rgba(79, 70, 229, 0.25);
+      box-shadow: 0 4px 0 rgba(49, 46, 129, 0.45), 0 10px 22px rgba(79, 70, 229, 0.22);
     }
     .top-actions {
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 7px;
       flex-shrink: 0;
     }
-    .snow-toggle {
-      width: 38px;
-      height: 38px;
-      border-radius: 12px;
-      border: none;
-      background: rgba(255,255,255,0.2);
+    .header-icon-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 11px;
+      border: 1px solid rgba(255,255,255,0.28);
+      background: rgba(255,255,255,0.18);
       color: #fff;
-      font-size: 17px;
+      font-size: 16px;
       display: flex;
       align-items: center;
       justify-content: center;
       cursor: pointer;
-      transition: opacity 0.2s, transform 0.12s;
+      box-shadow: 0 2px 0 rgba(30, 27, 75, 0.25);
+      transition: opacity 0.2s, transform 0.08s;
       backdrop-filter: blur(4px);
     }
-    .snow-toggle:active { transform: scale(0.92); }
-    .snow-toggle.off { opacity: 0.45; }
+    .header-icon-btn:active {
+      transform: translateY(2px);
+      box-shadow: none;
+    }
+    .header-icon-btn.off { opacity: 0.45; }
 
     .user-mini {
       display: flex;
       align-items: center;
-      gap: 12px;
+      gap: 11px;
       min-width: 0;
     }
     .avatar {
-      width: 46px;
-      height: 46px;
+      width: 44px;
+      height: 44px;
       border-radius: 50%;
       background: rgba(255,255,255,0.22);
       color: #fff;
@@ -253,7 +289,7 @@
     .user-meta { min-width: 0; }
     .user-name {
       font-weight: 700;
-      font-size: 16px;
+      font-size: 15.5px;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
@@ -261,8 +297,9 @@
     .user-grade { font-size: 12px; opacity: 0.9; margin-top: 2px; }
     .score-pill {
       background: rgba(255,255,255,0.18);
-      padding: 7px 11px;
-      border-radius: 13px;
+      border: 1px solid rgba(255,255,255,0.25);
+      padding: 6px 10px;
+      border-radius: 12px;
       text-align: center;
       flex-shrink: 0;
       backdrop-filter: blur(4px);
@@ -280,18 +317,24 @@
     }
     .section-sub { font-size: 12px; color: var(--muted); font-weight: 600; }
 
-    .topic-list { display: flex; flex-direction: column; gap: 11px; }
+    .topic-list { display: flex; flex-direction: column; gap: 12px; }
     .topic-card {
       background: var(--card);
       border-radius: var(--radius);
       padding: 15px;
-      box-shadow: var(--shadow);
-      border: 1.5px solid transparent;
+      border: 1px solid var(--border);
+      box-shadow: 0 3px 0 rgba(79, 70, 229, 0.16), 0 6px 14px rgba(17, 24, 39, 0.04);
       cursor: pointer;
-      transition: transform 0.12s, border-color 0.15s;
+      transition: transform 0.08s ease, box-shadow 0.08s ease, border-color 0.15s;
     }
-    .topic-card:active { transform: scale(0.985); }
-    .topic-card.completed { border-color: #A7F3D0; }
+    .topic-card:active {
+      transform: translateY(2px);
+      box-shadow: 0 1px 0 rgba(79, 70, 229, 0.16);
+    }
+    .topic-card.completed {
+      border-color: rgba(16, 185, 129, 0.45);
+      box-shadow: 0 3px 0 rgba(16, 185, 129, 0.25), 0 6px 14px rgba(16, 185, 129, 0.06);
+    }
     .topic-row { display: flex; align-items: center; gap: 12px; }
     .topic-num {
       width: 38px;
@@ -299,6 +342,7 @@
       border-radius: 12px;
       background: var(--primary-soft);
       color: var(--primary);
+      border: 1px solid var(--border);
       font-weight: 800;
       font-size: 15px;
       display: flex;
@@ -306,22 +350,22 @@
       justify-content: center;
       flex-shrink: 0;
     }
-    .topic-card.completed .topic-num { background: var(--success-bg); color: var(--success); }
+    .topic-card.completed .topic-num { background: var(--success-bg); color: var(--success); border-color: rgba(16, 185, 129, 0.35); }
     .topic-info { flex: 1; min-width: 0; }
     .topic-title { font-size: 15px; font-weight: 700; margin-bottom: 3px; }
     .topic-stats { font-size: 12px; color: var(--muted); display: flex; gap: 10px; flex-wrap: wrap; }
-    .topic-arrow { color: var(--muted); font-size: 18px; font-weight: 700; }
+    .topic-arrow { color: var(--primary); font-size: 20px; font-weight: 700; opacity: 0.7; }
 
     .progress-track {
       height: 6px;
-      background: #E2E8F0;
+      background: #E8ECF6;
       border-radius: 999px;
       overflow: hidden;
       margin-top: 11px;
     }
     .progress-fill {
       height: 100%;
-      background: var(--primary);
+      background: linear-gradient(90deg, #4F46E5, #6366F1);
       border-radius: 999px;
       transition: width 0.3s ease;
     }
@@ -335,21 +379,27 @@
       margin-bottom: 14px;
     }
     .icon-btn {
-      border: none;
+      border: 1px solid var(--border);
       background: var(--card);
       color: var(--text);
-      padding: 9px 13px;
+      padding: 9px 14px;
       border-radius: 12px;
       font-weight: 700;
       font-size: 13px;
       cursor: pointer;
-      box-shadow: var(--shadow);
+      box-shadow: 0 3px 0 rgba(79, 70, 229, 0.2), 0 4px 10px rgba(17, 24, 39, 0.05);
+      transition: transform 0.08s, box-shadow 0.08s;
+    }
+    .icon-btn:active {
+      transform: translateY(2px);
+      box-shadow: 0 1px 0 rgba(79, 70, 229, 0.2);
     }
     .quiz-counter {
       font-size: 13px;
       font-weight: 700;
       color: var(--primary);
       background: var(--primary-soft);
+      border: 1px solid var(--border);
       padding: 6px 12px;
       border-radius: 999px;
     }
@@ -358,8 +408,9 @@
       background: var(--card);
       border-radius: 20px;
       padding: 20px 18px;
-      box-shadow: var(--shadow);
-      margin-bottom: 14px;
+      border: 1px solid var(--border);
+      box-shadow: 0 4px 16px rgba(79, 70, 229, 0.06);
+      margin-bottom: 16px;
     }
     .quiz-topic-tag { font-size: 12px; font-weight: 700; color: var(--primary); margin-bottom: 10px; }
     .quiz-question {
@@ -406,12 +457,13 @@
       -webkit-box-decoration-break: clone;
     }
 
-    .options-list { display: flex; flex-direction: column; gap: 10px; margin-bottom: 14px; }
+    /* 3D Option Buttons */
+    .options-list { display: flex; flex-direction: column; gap: 12px; margin-bottom: 16px; }
     .option-btn {
       width: 100%;
       text-align: left;
       background: var(--card);
-      border: 1.5px solid var(--border);
+      border: 1px solid var(--border);
       border-radius: 14px;
       padding: 14px 15px;
       font-size: 15px;
@@ -421,15 +473,20 @@
       display: flex;
       align-items: center;
       gap: 12px;
-      transition: all 0.15s;
-      box-shadow: 0 1px 4px rgba(0,0,0,0.03);
+      box-shadow: 0 4px 0 rgba(79, 70, 229, 0.18), 0 6px 12px rgba(17, 24, 39, 0.04);
+      transition: transform 0.08s ease, box-shadow 0.08s ease, background 0.15s, border-color 0.15s;
+    }
+    .option-btn:active:not(:disabled) {
+      transform: translateY(3px);
+      box-shadow: 0 1px 0 rgba(79, 70, 229, 0.18);
     }
     .option-letter {
       width: 28px;
       height: 28px;
       border-radius: 8px;
-      background: #F3F4F6;
-      color: #4B5563;
+      background: var(--primary-soft);
+      color: var(--primary);
+      border: 1px solid rgba(79, 70, 229, 0.2);
       font-size: 13px;
       font-weight: 800;
       display: flex;
@@ -437,20 +494,31 @@
       justify-content: center;
       flex-shrink: 0;
     }
-    .option-btn.correct { background: var(--success-bg); border-color: var(--success); color: #065F46; }
-    .option-btn.correct .option-letter { background: var(--success); color: #fff; }
-    .option-btn.wrong { background: var(--danger-bg); border-color: var(--danger); color: #991B1B; }
-    .option-btn.wrong .option-letter { background: var(--danger); color: #fff; }
+    .option-btn.correct {
+      background: var(--success-bg);
+      border-color: var(--success);
+      color: #065F46;
+      box-shadow: 0 4px 0 rgba(16, 185, 129, 0.35);
+    }
+    .option-btn.correct .option-letter { background: var(--success); color: #fff; border-color: var(--success); }
+    .option-btn.wrong {
+      background: var(--danger-bg);
+      border-color: var(--danger);
+      color: #991B1B;
+      box-shadow: 0 4px 0 rgba(239, 68, 68, 0.32);
+    }
+    .option-btn.wrong .option-letter { background: var(--danger); color: #fff; border-color: var(--danger); }
     .option-btn:disabled { cursor: default; }
 
     .explain-box {
       background: #FFFBEB;
-      border: 1px solid #FDE68A;
+      border: 1px solid #FCD34D;
       color: #92400E;
       border-radius: 14px;
       padding: 12px 14px;
       font-size: 13.5px;
-      margin-bottom: 14px;
+      margin-bottom: 16px;
+      box-shadow: 0 2px 8px rgba(245, 158, 11, 0.08);
     }
     .explain-box strong { display: block; margin-bottom: 2px; }
 
@@ -459,7 +527,8 @@
       border-radius: 22px;
       padding: 26px 18px;
       text-align: center;
-      box-shadow: var(--shadow);
+      border: 1px solid var(--border);
+      box-shadow: 0 6px 20px rgba(79, 70, 229, 0.07);
       margin-bottom: 16px;
     }
     .result-emoji { font-size: 48px; margin-bottom: 8px; }
@@ -469,19 +538,21 @@
     .pill {
       background: var(--primary-soft);
       color: var(--primary);
+      border: 1px solid var(--border);
       padding: 7px 12px;
       border-radius: 999px;
       font-size: 13px;
       font-weight: 700;
     }
-    .pill.green { background: var(--success-bg); color: #047857; }
+    .pill.green { background: var(--success-bg); color: #047857; border-color: rgba(16, 185, 129, 0.35); }
 
+    /* 3D Grade Pills (Leaderboard) */
     .grade-pills {
       display: flex;
       gap: 8px;
       overflow-x: auto;
-      padding-bottom: 8px;
-      margin-bottom: 12px;
+      padding: 2px 2px 10px;
+      margin-bottom: 10px;
       scrollbar-width: none;
     }
     .grade-pills::-webkit-scrollbar { display: none; }
@@ -489,16 +560,27 @@
       flex-shrink: 0;
       padding: 8px 14px;
       border-radius: 999px;
-      border: 1.5px solid var(--border);
+      border: 1px solid var(--border);
       background: #fff;
       font-size: 13px;
       font-weight: 700;
       color: var(--muted);
       cursor: pointer;
+      box-shadow: 0 3px 0 rgba(79, 70, 229, 0.16);
+      transition: transform 0.08s, box-shadow 0.08s;
     }
-    .grade-pill.active { background: var(--primary); border-color: var(--primary); color: #fff; }
+    .grade-pill:active {
+      transform: translateY(2px);
+      box-shadow: 0 1px 0 rgba(79, 70, 229, 0.16);
+    }
+    .grade-pill.active {
+      background: var(--primary);
+      border-color: var(--primary-dark);
+      color: #fff;
+      box-shadow: 0 3px 0 var(--primary-dark);
+    }
 
-    .lb-list { display: flex; flex-direction: column; gap: 9px; }
+    .lb-list { display: flex; flex-direction: column; gap: 10px; }
     .lb-item {
       background: var(--card);
       border-radius: 15px;
@@ -506,8 +588,8 @@
       display: flex;
       align-items: center;
       gap: 12px;
-      box-shadow: var(--shadow);
-      border: 1.5px solid transparent;
+      border: 1px solid var(--border);
+      box-shadow: 0 2px 8px rgba(79, 70, 229, 0.05);
     }
     .lb-item.me { border-color: var(--primary); background: #F5F7FF; }
     .lb-rank { width: 30px; text-align: center; font-weight: 800; font-size: 15px; color: var(--muted); flex-shrink: 0; }
@@ -517,6 +599,7 @@
       font-size: 14px;
       color: var(--primary);
       background: var(--primary-soft);
+      border: 1px solid rgba(79, 70, 229, 0.18);
       padding: 5px 10px;
       border-radius: 10px;
       flex-shrink: 0;
@@ -526,7 +609,8 @@
       background: var(--card);
       border-radius: 20px;
       padding: 20px 18px;
-      box-shadow: var(--shadow);
+      border: 1px solid var(--border);
+      box-shadow: 0 4px 16px rgba(79, 70, 229, 0.06);
       text-align: center;
       margin-bottom: 14px;
     }
@@ -546,9 +630,10 @@
       justify-content: center;
       font-size: 14px;
       cursor: pointer;
+      box-shadow: 0 2px 6px rgba(79, 70, 229, 0.3);
     }
     .stat-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 16px; }
-    .stat-box { background: #F9FAFB; border-radius: 14px; padding: 11px 6px; border: 1px solid var(--border); }
+    .stat-box { background: #F7F9FE; border-radius: 14px; padding: 11px 6px; border: 1px solid var(--border); }
     .stat-box .num { font-size: 18px; font-weight: 800; color: var(--primary); }
     .stat-box .cap { font-size: 11px; color: var(--muted); font-weight: 600; margin-top: 2px; }
 
@@ -556,7 +641,8 @@
       background: var(--card);
       border-radius: 18px;
       padding: 16px;
-      box-shadow: var(--shadow);
+      border: 1px solid var(--border);
+      box-shadow: 0 4px 14px rgba(79, 70, 229, 0.05);
       margin-bottom: 14px;
     }
 
@@ -565,7 +651,7 @@
       border-radius: 14px;
       padding: 12px 13px;
       margin-bottom: 10px;
-      background: #FAFAFA;
+      background: #FAFBFD;
     }
     .mistake-item:last-child { margin-bottom: 0; }
     .mistake-topic {
@@ -591,6 +677,7 @@
       text-align: center;
       color: var(--muted);
       font-size: 14px;
+      border: 1px solid var(--border);
       box-shadow: var(--shadow);
     }
 
@@ -599,7 +686,7 @@
       bottom: 0;
       left: 0;
       right: 0;
-      background: rgba(255, 255, 255, 0.94);
+      background: rgba(255, 255, 255, 0.96);
       backdrop-filter: blur(10px);
       border-top: 1px solid var(--border);
       display: flex;
@@ -620,7 +707,9 @@
       font-weight: 700;
       cursor: pointer;
       padding: 4px 0;
+      transition: transform 0.08s;
     }
+    .nav-btn:active { transform: scale(0.94); }
     .nav-btn .ico { font-size: 20px; line-height: 1.1; }
     .nav-btn.active { color: var(--primary); }
   </style>
@@ -674,7 +763,8 @@
           </div>
         </div>
         <div class="top-actions">
-          <button id="snowToggleBtn" class="snow-toggle" title="Qor effekti" onclick="toggleSnow()">❄️</button>
+          <button id="soundToggleBtn" class="header-icon-btn" title="Ovoz effekti" onclick="toggleSound()">🔊</button>
+          <button id="snowToggleBtn" class="header-icon-btn" title="Qor effekti" onclick="toggleSnow()">❄️</button>
           <div class="score-pill">
             <div id="topPoints" class="val">0</div>
             <div class="lbl">Ball</div>
@@ -724,7 +814,7 @@
           <div id="resultMistakesList"></div>
         </div>
 
-        <div style="display:flex;flex-direction:column;gap:10px;">
+        <div style="display:flex;flex-direction:column;gap:12px;">
           <button class="btn btn-primary" onclick="retryCurrentTopic()">🔄 Qayta ishlash</button>
           <button class="btn btn-secondary" onclick="backToTopics()">📚 Mavzularga qaytish</button>
         </div>
@@ -773,7 +863,7 @@
           <input id="editNameInput" class="input" type="text" maxlength="60" style="margin-bottom:14px;" />
 
           <label class="field-label">Sinfni o‘zgartirish</label>
-          <div id="editGradesGrid" class="grade-grid" style="margin-bottom:14px;"></div>
+          <div id="editGradesGrid" class="grade-grid" style="margin-bottom:16px;"></div>
 
           <button id="saveProfileBtn" class="btn btn-primary" onclick="saveProfileEdits()">Saqlash</button>
         </div>
@@ -831,6 +921,117 @@
       quiz: null
     };
 
+    // ================= UNIQUE SOUND EFFECTS (Web Audio API) =================
+    const sound = {
+      ctx: null,
+      enabled: localStorage.getItem('easy_english_sound') !== 'off'
+    };
+
+    function getAudioCtx() {
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      if (!AudioCtx) return null;
+      if (!sound.ctx) sound.ctx = new AudioCtx();
+      if (sound.ctx.state === 'suspended') sound.ctx.resume().catch(() => {});
+      return sound.ctx;
+    }
+
+    function updateSoundButton() {
+      const btn = document.getElementById('soundToggleBtn');
+      if (!btn) return;
+      btn.textContent = sound.enabled ? '🔊' : '🔇';
+      btn.classList.toggle('off', !sound.enabled);
+    }
+
+    function toggleSound() {
+      sound.enabled = !sound.enabled;
+      localStorage.setItem('easy_english_sound', sound.enabled ? 'on' : 'off');
+      updateSoundButton();
+      if (sound.enabled) {
+        playCorrectSound();
+        showToast('Ovoz effektlari yoqildi 🔊');
+      } else {
+        showToast('Ovoz effektlari o‘chirildi 🔇');
+      }
+    }
+
+    // Crystal glass chime arpeggio for CORRECT answers
+    function playCorrectSound() {
+      if (!sound.enabled) return;
+      try {
+        const ctx = getAudioCtx();
+        if (!ctx) return;
+        const now = ctx.currentTime;
+        const notes = [587.33, 880.00, 1174.66, 1760.00]; // D5 - A5 - D6 - A6
+        notes.forEach((freq, i) => {
+          const osc = ctx.createOscillator();
+          const overtone = ctx.createOscillator();
+          const gain = ctx.createGain();
+
+          const t = now + i * 0.055;
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(freq, t);
+
+          overtone.type = 'triangle';
+          overtone.frequency.setValueAtTime(freq * 2, t);
+
+          const ovGain = ctx.createGain();
+          ovGain.gain.setValueAtTime(0.08, t);
+
+          gain.gain.setValueAtTime(0.0001, t);
+          gain.gain.exponentialRampToValueAtTime(0.14 - i * 0.02, t + 0.015);
+          gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.42);
+
+          osc.connect(gain);
+          overtone.connect(ovGain);
+          ovGain.connect(gain);
+          gain.connect(ctx.destination);
+
+          osc.start(t);
+          overtone.start(t);
+          osc.stop(t + 0.46);
+          overtone.stop(t + 0.46);
+        });
+      } catch (e) {}
+    }
+
+    // Soft wooden marimba double-drop for WRONG answers
+    function playWrongSound() {
+      if (!sound.enabled) return;
+      try {
+        const ctx = getAudioCtx();
+        if (!ctx) return;
+        const now = ctx.currentTime;
+        const steps = [
+          { start: 293.66, end: 233.08, time: 0.00, dur: 0.19 }, // D4 -> Bb3
+          { start: 220.00, end: 164.81, time: 0.11, dur: 0.28 }  // A3 -> E3
+        ];
+        steps.forEach(s => {
+          const osc = ctx.createOscillator();
+          const filter = ctx.createBiquadFilter();
+          const gain = ctx.createGain();
+          const t = now + s.time;
+
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(s.start, t);
+          osc.frequency.exponentialRampToValueAtTime(s.end, t + s.dur);
+
+          filter.type = 'lowpass';
+          filter.frequency.setValueAtTime(950, t);
+
+          gain.gain.setValueAtTime(0.0001, t);
+          gain.gain.exponentialRampToValueAtTime(0.18, t + 0.015);
+          gain.gain.exponentialRampToValueAtTime(0.0001, t + s.dur);
+
+          osc.connect(filter);
+          filter.connect(gain);
+          gain.connect(ctx.destination);
+
+          osc.start(t);
+          osc.stop(t + s.dur + 0.02);
+        });
+      } catch (e) {}
+    }
+
     // ================= SNOW EFFECT =================
     const snow = {
       canvas: document.getElementById('snowCanvas'),
@@ -851,7 +1052,7 @@
         else if (snow.enabled) startSnowLoop();
       });
 
-      const count = Math.min(55, Math.max(32, Math.floor(window.innerWidth / 9)));
+      const count = Math.min(48, Math.max(28, Math.floor(window.innerWidth / 10)));
       snow.flakes = [];
       for (let i = 0; i < count; i++) {
         snow.flakes.push(createFlake(true));
@@ -870,17 +1071,17 @@
     }
 
     function createFlake(randomY) {
-      const isStar = Math.random() < 0.38;
+      const isStar = Math.random() < 0.42;
       return {
         x: Math.random() * snow.width,
         y: randomY ? Math.random() * snow.height : -14,
-        r: isStar ? (4 + Math.random() * 4.5) : (2 + Math.random() * 3.2),
-        speedY: 0.55 + Math.random() * 1.15,
-        drift: 0.35 + Math.random() * 0.75,
+        r: isStar ? (4 + Math.random() * 4.5) : (2 + Math.random() * 3),
+        speedY: 0.55 + Math.random() * 1.1,
+        drift: 0.35 + Math.random() * 0.7,
         phase: Math.random() * Math.PI * 2,
         rot: Math.random() * Math.PI * 2,
         rotSpeed: (Math.random() - 0.5) * 0.025,
-        alpha: 0.6 + Math.random() * 0.38,
+        alpha: 0.55 + Math.random() * 0.38,
         isStar: isStar
       };
     }
@@ -889,8 +1090,8 @@
       ctx.save();
       ctx.translate(x, y);
       ctx.rotate(rot);
-      ctx.strokeStyle = `rgba(147, 197, 253, ${alpha})`;
-      ctx.fillStyle = `rgba(255, 255, 255, ${alpha})`;
+      ctx.strokeStyle = `rgba(129, 140, 248, ${alpha * 0.72})`;
+      ctx.fillStyle = `rgba(199, 210, 254, ${alpha})`;
       ctx.lineWidth = 1.3;
       ctx.lineCap = 'round';
 
@@ -903,7 +1104,7 @@
       }
 
       ctx.beginPath();
-      ctx.arc(0, 0, r * 0.24, 0, Math.PI * 2);
+      ctx.arc(0, 0, r * 0.25, 0, Math.PI * 2);
       ctx.fill();
       ctx.restore();
     }
@@ -932,11 +1133,8 @@
         } else {
           ctx.beginPath();
           ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
-          ctx.fillStyle = `rgba(255, 255, 255, ${f.alpha})`;
-          ctx.shadowColor = 'rgba(99, 149, 238, 0.55)';
-          ctx.shadowBlur = 4;
+          ctx.fillStyle = `rgba(165, 180, 252, ${f.alpha * 0.55})`;
           ctx.fill();
-          ctx.shadowBlur = 0;
         }
       }
 
@@ -998,654 +1196,4 @@
           if (type === 'success' || type === 'error') {
             tg.HapticFeedback.notificationOccurred(type);
           } else {
-            tg.HapticFeedback.impactOccurred('light');
-          }
-        }
-      } catch (e) {}
-    }
-
-    function escapeHtml(str) {
-      return String(str ?? '')
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;')
-        .replace(/'/g, '&#039;');
-    }
-
-    function formatPlainFallback(str) {
-      return escapeHtml(str)
-        .replace(/\*\*(.+?)\*\*/g, '<span class="hl-word">$1</span>')
-        .replace(/\n/g, '<br>');
-    }
-
-    function renderRich(htmlStr, plainStr) {
-      if (htmlStr && String(htmlStr).trim()) {
-        return String(htmlStr).replace(/\*\*(.+?)\*\*/g, '<span class="hl-word">$1</span>');
-      }
-      return formatPlainFallback(plainStr || '');
-    }
-
-    let toastTimer = null;
-    function showToast(msg, type = '') {
-      const el = document.getElementById('toast');
-      el.textContent = msg;
-      el.className = 'toast show ' + type;
-      clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => el.classList.remove('show'), 2600);
-    }
-
-    async function apiGet(params) {
-      const url = API_URL + '?' + new URLSearchParams(params).toString();
-      const res = await fetch(url, { method: 'GET', redirect: 'follow' });
-      const data = await res.json();
-      if (!data.ok) throw new Error(data.error || 'Server xatoligi');
-      return data;
-    }
-
-    async function apiPost(payload) {
-      const res = await fetch(API_URL, {
-        method: 'POST',
-        redirect: 'follow',
-        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-        body: JSON.stringify(payload)
-      });
-      const data = await res.json();
-      if (!data.ok) throw new Error(data.error || 'Saqlashda xatolik');
-      return data;
-    }
-
-    function showScreen(screenId) {
-      ['loadingScreen', 'errorScreen', 'onboardingScreen', 'appShell'].forEach(id => {
-        document.getElementById(id).classList.toggle('hidden', id !== screenId);
-      });
-    }
-
-    async function initApp() {
-      showScreen('loadingScreen');
-      try {
-        const data = await apiGet({ action: 'init', tg_id: state.tgId });
-        state.questions = Array.isArray(data.questions) ? data.questions : [];
-        state.user = data.user || null;
-        state.results = data.results || { bestScores: {}, mistakes: [] };
-        state.myLeaderboard = Array.isArray(data.leaderboard) ? data.leaderboard : [];
-        state.leaderboard = state.myLeaderboard;
-
-        if (!state.user) {
-          setupOnboarding();
-          showScreen('onboardingScreen');
-        } else {
-          state.selectedLbGrade = state.user.sinf;
-          state.editGrade = state.user.sinf;
-          renderAll();
-          showScreen('appShell');
-        }
-      } catch (err) {
-        document.getElementById('errorMessage').textContent = err.message || 'Server bilan bog‘lanib bo‘lmadi.';
-        showScreen('errorScreen');
-      }
-    }
-
-    function renderGradeButtons(containerId, activeGrade, onSelect) {
-      const wrap = document.getElementById(containerId);
-      wrap.innerHTML = '';
-      GRADES.forEach(g => {
-        const btn = document.createElement('button');
-        btn.type = 'button';
-        btn.className = 'grade-btn' + (g === activeGrade ? ' active' : '');
-        btn.textContent = g + '-sinf';
-        btn.onclick = () => {
-          onSelect(g);
-          renderGradeButtons(containerId, g, onSelect);
-        };
-        wrap.appendChild(btn);
-      });
-    }
-
-    function setupOnboarding() {
-      const nameInput = document.getElementById('onboardName');
-      if (!nameInput.value) nameInput.value = getTelegramDefaultName();
-      renderGradeButtons('onboardGrades', state.onboardGrade, (g) => {
-        state.onboardGrade = g;
-      });
-    }
-
-    async function submitOnboarding() {
-      const ism = document.getElementById('onboardName').value.trim();
-      if (!ism) {
-        showToast('Iltimos, ismingizni kiriting', 'error');
-        return;
-      }
-      const btn = document.getElementById('onboardSubmitBtn');
-      btn.disabled = true;
-      btn.textContent = 'Saqlanmoqda...';
-      try {
-        const data = await apiPost({
-          action: 'saveProfile',
-          telegram_id: state.tgId,
-          ism: ism,
-          sinf: state.onboardGrade,
-          rasm: ''
-        });
-        state.user = data.user;
-        state.results = data.results || { bestScores: {}, mistakes: [] };
-        state.myLeaderboard = data.leaderboard || [];
-        state.leaderboard = state.myLeaderboard;
-        state.selectedLbGrade = state.user.sinf;
-        state.editGrade = state.user.sinf;
-        renderAll();
-        showScreen('appShell');
-        showToast('Profil yaratildi!', 'success');
-      } catch (err) {
-        showToast(err.message, 'error');
-      } finally {
-        btn.disabled = false;
-        btn.textContent = 'Boshlash';
-      }
-    }
-
-    function renderAvatar(el, userObj) {
-      if (userObj && userObj.rasm) {
-        el.innerHTML = '<img src="' + escapeHtml(userObj.rasm) + '" alt="avatar" />';
-      } else {
-        const ch = (userObj && userObj.ism ? userObj.ism.trim().charAt(0) : '?').toUpperCase();
-        el.textContent = ch;
-      }
-    }
-
-    function renderAll() {
-      renderTopBar();
-      renderTopics();
-      renderLeaderboard();
-      renderProfile();
-    }
-
-    function renderTopBar() {
-      if (!state.user) return;
-      renderAvatar(document.getElementById('topAvatar'), state.user);
-      document.getElementById('topName').textContent = state.user.ism;
-      document.getElementById('topGrade').textContent = state.user.sinf + '-sinf';
-      document.getElementById('topPoints').textContent = state.user.jami_ball || 0;
-      updateSnowButton();
-    }
-
-    function getGradeTopics(grade) {
-      const topicMap = new Map();
-      state.questions.forEach(q => {
-        if (q.sinf === grade) {
-          if (!topicMap.has(q.mavzu)) topicMap.set(q.mavzu, []);
-          topicMap.get(q.mavzu).push(q);
-        }
-      });
-      return Array.from(topicMap.entries()).map(([name, items]) => ({ name, items }));
-    }
-
-    function renderTopics() {
-      const topics = getGradeTopics(state.user.sinf);
-      document.getElementById('topicsCount').textContent = topics.length + ' ta mavzu';
-      const list = document.getElementById('topicsList');
-
-      if (!topics.length) {
-        list.innerHTML = `<div class="empty-state">${state.user.sinf}-sinf uchun hali savollar qo‘shilmagan. Google Sheet’dagi <b>Savollar</b> varag‘iga savol qo‘shing.</div>`;
-        return;
-      }
-
-      list.innerHTML = '';
-      topics.forEach((topic, idx) => {
-        const totalQ = topic.items.length;
-        const rec = state.results.bestScores[topic.name];
-        const best = rec ? Math.min(rec.best, totalQ) : 0;
-        const pct = totalQ ? Math.round((best / totalQ) * 100) : 0;
-        const isDone = rec && best >= totalQ;
-
-        const card = document.createElement('div');
-        card.className = 'topic-card' + (isDone ? ' completed' : '');
-        card.onclick = () => startQuiz(topic.name);
-        card.innerHTML = `
-          <div class="topic-row">
-            <div class="topic-num">${isDone ? '✓' : (idx + 1)}</div>
-            <div class="topic-info">
-              <div class="topic-title">${escapeHtml(topic.name)}</div>
-              <div class="topic-stats">
-                <span>${totalQ} ta savol</span>
-                <span>•</span>
-                <span>Natija: <b>${best}/${totalQ}</b></span>
-              </div>
-            </div>
-            <div class="topic-arrow">›</div>
-          </div>
-          <div class="progress-track">
-            <div class="progress-fill" style="width:${pct}%"></div>
-          </div>
-        `;
-        list.appendChild(card);
-      });
-    }
-
-    function shuffle(arr) {
-      const copy = arr.slice();
-      for (let i = copy.length - 1; i > 0; i--) {
-        const j = Math.floor(Math.random() * (i + 1));
-        [copy[i], copy[j]] = [copy[j], copy[i]];
-      }
-      return copy;
-    }
-
-    function startQuiz(topicName) {
-      const items = state.questions.filter(q => q.sinf === state.user.sinf && q.mavzu === topicName);
-      if (!items.length) {
-        showToast('Bu mavzuda savol topilmadi', 'error');
-        return;
-      }
-
-      state.quiz = {
-        mavzu: topicName,
-        items: items,
-        index: 0,
-        score: 0,
-        mistakes: [],
-        answered: false
-      };
-
-      document.getElementById('topBar').classList.add('hidden');
-      document.getElementById('bottomNav').classList.add('hidden');
-      document.getElementById('tabTopics').classList.add('hidden');
-      document.getElementById('resultView').classList.add('hidden');
-      document.getElementById('quizView').classList.remove('hidden');
-
-      renderQuizQuestion();
-    }
-
-    function renderQuizQuestion() {
-      const qz = state.quiz;
-      const item = qz.items[qz.index];
-      qz.answered = false;
-
-      document.getElementById('quizCounter').textContent = `${qz.index + 1} / ${qz.items.length}`;
-      document.getElementById('quizProgressFill').style.width = `${Math.round((qz.index / qz.items.length) * 100)}%`;
-      document.getElementById('quizTopicTag').textContent = `${state.user.sinf}-sinf • ${qz.mavzu}`;
-      document.getElementById('quizQuestionText').innerHTML = renderRich(item.savol_html, item.savol);
-
-      const rawOptions = [
-        { plain: item.togri, html: item.togri_html },
-        { plain: item.xato1, html: item.xato1_html },
-        { plain: item.xato2, html: item.xato2_html },
-        { plain: item.xato3, html: item.xato3_html }
-      ].filter(o => o.plain && o.plain.length > 0);
-
-      const shuffled = shuffle(rawOptions);
-
-      const optsEl = document.getElementById('quizOptions');
-      optsEl.innerHTML = '';
-      shuffled.forEach((optObj, i) => {
-        const btn = document.createElement('button');
-        btn.className = 'option-btn';
-        btn.dataset.opt = optObj.plain;
-        btn.innerHTML = `
-          <span class="option-letter">${LETTERS[i] || (i + 1)}</span>
-          <span class="option-text">${renderRich(optObj.html, optObj.plain)}</span>
-        `;
-        btn.onclick = () => selectAnswer(btn, optObj, item);
-        optsEl.appendChild(btn);
-      });
-
-      const explainEl = document.getElementById('quizExplain');
-      explainEl.classList.add('hidden');
-      explainEl.innerHTML = '';
-
-      const nextBtn = document.getElementById('quizNextBtn');
-      nextBtn.classList.add('hidden');
-      nextBtn.textContent = (qz.index + 1 < qz.items.length) ? 'Keyingi savol →' : 'Natijani ko‘rish';
-    }
-
-    function selectAnswer(clickedBtn, chosenObj, item) {
-      const qz = state.quiz;
-      if (qz.answered) return;
-      qz.answered = true;
-
-      const isCorrect = chosenObj.plain === item.togri;
-      const allBtns = document.querySelectorAll('#quizOptions .option-btn');
-      allBtns.forEach(b => {
-        b.disabled = true;
-        if (b.dataset.opt === item.togri) b.classList.add('correct');
-      });
-
-      if (isCorrect) {
-        qz.score += 1;
-        haptic('success');
-      } else {
-        clickedBtn.classList.add('wrong');
-        haptic('error');
-        qz.mistakes.push({
-          savol: item.savol,
-          savol_html: item.savol_html || '',
-          tanlangan: chosenObj.plain,
-          tanlangan_html: chosenObj.html || '',
-          togri: item.togri,
-          togri_html: item.togri_html || '',
-          izoh: item.izoh || '',
-          izoh_html: item.izoh_html || ''
-        });
-      }
-
-      if (item.izoh) {
-        const explainEl = document.getElementById('quizExplain');
-        explainEl.innerHTML = `<strong>💡 Izoh:</strong>${renderRich(item.izoh_html, item.izoh)}`;
-        explainEl.classList.remove('hidden');
-      }
-
-      document.getElementById('quizProgressFill').style.width = `${Math.round(((qz.index + 1) / qz.items.length) * 100)}%`;
-      document.getElementById('quizNextBtn').classList.remove('hidden');
-    }
-
-    async function nextQuestion() {
-      const qz = state.quiz;
-      if (qz.index + 1 < qz.items.length) {
-        qz.index += 1;
-        renderQuizQuestion();
-      } else {
-        await finishQuiz();
-      }
-    }
-
-    async function finishQuiz() {
-      const qz = state.quiz;
-      const nextBtn = document.getElementById('quizNextBtn');
-      nextBtn.disabled = true;
-      nextBtn.textContent = 'Natija saqlanmoqda...';
-
-      let addedPoints = 0;
-      try {
-        const data = await apiPost({
-          action: 'submitQuiz',
-          telegram_id: state.tgId,
-          sinf: state.user.sinf,
-          mavzu: qz.mavzu,
-          score: qz.score,
-          max_score: qz.items.length,
-          mistakes: qz.mistakes
-        });
-        addedPoints = data.added_points || 0;
-        if (data.user) state.user = data.user;
-        if (data.results) state.results = data.results;
-        if (data.leaderboard) {
-          state.myLeaderboard = data.leaderboard;
-          if (state.selectedLbGrade === state.user.sinf) {
-            state.leaderboard = data.leaderboard;
-          }
-        }
-        renderAll();
-      } catch (err) {
-        showToast('Natijani saqlashda xato: ' + err.message, 'error');
-      } finally {
-        nextBtn.disabled = false;
-      }
-
-      const pct = qz.items.length ? Math.round((qz.score / qz.items.length) * 100) : 0;
-      document.getElementById('resultEmoji').textContent = pct === 100 ? '🏆' : pct >= 70 ? '🎉' : '💪';
-      document.getElementById('resultTopicName').textContent = qz.mavzu;
-      document.getElementById('resultScoreText').textContent = `${qz.score} / ${qz.items.length}`;
-      document.getElementById('resultSubtitle').textContent =
-        pct === 100 ? 'Ajoyib! Barcha savollarga to‘g‘ri javob berdingiz.' :
-        pct >= 70 ? 'Yaxshi natija! Yana bir oz mashq qilsangiz 100% bo‘ladi.' :
-        'Xatolarni ko‘rib chiqib, qayta urinib ko‘ring.';
-
-      document.getElementById('resultBadges').innerHTML = `
-        <span class="pill green">+${addedPoints} yangi ball</span>
-        <span class="pill">Jami: ${state.user.jami_ball || 0} ball</span>
-      `;
-
-      const mWrap = document.getElementById('resultMistakesWrap');
-      const mList = document.getElementById('resultMistakesList');
-      if (qz.mistakes.length) {
-        mWrap.classList.remove('hidden');
-        mList.innerHTML = qz.mistakes.map(m => renderMistakeCardHtml(m, false)).join('');
-      } else {
-        mWrap.classList.add('hidden');
-      }
-
-      document.getElementById('quizView').classList.add('hidden');
-      document.getElementById('resultView').classList.remove('hidden');
-    }
-
-    function retryCurrentTopic() {
-      if (state.quiz) startQuiz(state.quiz.mavzu);
-    }
-
-    function exitQuiz() {
-      backToTopics();
-    }
-
-    function backToTopics() {
-      state.quiz = null;
-      document.getElementById('quizView').classList.add('hidden');
-      document.getElementById('resultView').classList.add('hidden');
-      document.getElementById('topBar').classList.remove('hidden');
-      document.getElementById('bottomNav').classList.remove('hidden');
-      switchTab('topics');
-    }
-
-    function renderLeaderboard() {
-      const targetGrade = state.selectedLbGrade || state.user.sinf;
-      document.getElementById('lbGradeLabel').textContent = targetGrade + '-sinf';
-
-      const pillsWrap = document.getElementById('lbGradePills');
-      pillsWrap.innerHTML = '';
-      GRADES.forEach(g => {
-        const btn = document.createElement('button');
-        btn.className = 'grade-pill' + (g === targetGrade ? ' active' : '');
-        btn.textContent = g + '-sinf';
-        btn.onclick = () => loadLeaderboardForGrade(g);
-        pillsWrap.appendChild(btn);
-      });
-
-      const listEl = document.getElementById('lbList');
-      if (!state.leaderboard.length) {
-        listEl.innerHTML = `<div class="empty-state">${targetGrade}-sinfda hali reyting ishtirokchilari yo‘q.</div>`;
-        return;
-      }
-
-      listEl.innerHTML = '';
-      state.leaderboard.forEach(u => {
-        const isMe = String(u.telegram_id) === String(state.tgId);
-        const medal = u.rank === 1 ? '🥇' : u.rank === 2 ? '🥈' : u.rank === 3 ? '🥉' : '#' + u.rank;
-        const item = document.createElement('div');
-        item.className = 'lb-item' + (isMe ? ' me' : '');
-
-        const avDiv = document.createElement('div');
-        avDiv.className = 'avatar sm';
-        renderAvatar(avDiv, u);
-
-        item.innerHTML = `<div class="lb-rank">${medal}</div>`;
-        item.appendChild(avDiv);
-
-        const nameDiv = document.createElement('div');
-        nameDiv.className = 'lb-name';
-        nameDiv.textContent = u.ism + (isMe ? ' (Siz)' : '');
-        item.appendChild(nameDiv);
-
-        const ptsDiv = document.createElement('div');
-        ptsDiv.className = 'lb-pts';
-        ptsDiv.textContent = (u.jami_ball || 0) + ' ball';
-        item.appendChild(ptsDiv);
-
-        listEl.appendChild(item);
-      });
-    }
-
-    async function loadLeaderboardForGrade(grade) {
-      state.selectedLbGrade = grade;
-      renderLeaderboard();
-      document.getElementById('lbList').innerHTML = `<div class="empty-state">Yuklanmoqda...</div>`;
-      try {
-        const data = await apiGet({ action: 'leaderboard', sinf: grade });
-        state.leaderboard = Array.isArray(data.leaderboard) ? data.leaderboard : [];
-        if (state.user && grade === state.user.sinf) {
-          state.myLeaderboard = state.leaderboard;
-          updateRankStat();
-        }
-        renderLeaderboard();
-      } catch (err) {
-        showToast(err.message, 'error');
-      }
-    }
-
-    function updateRankStat() {
-      const myRankObj = state.myLeaderboard.find(u => String(u.telegram_id) === String(state.tgId));
-      document.getElementById('statRank').textContent = myRankObj ? ('#' + myRankObj.rank) : '—';
-    }
-
-    function renderProfile() {
-      if (!state.user) return;
-      renderAvatar(document.getElementById('profileAvatar'), state.user);
-      document.getElementById('profileName').textContent = state.user.ism;
-      document.getElementById('profileGradeText').textContent = state.user.sinf + '-sinf o‘quvchisi';
-      document.getElementById('statPoints').textContent = state.user.jami_ball || 0;
-      updateRankStat();
-
-      const completedTopicsCount = Object.keys(state.results.bestScores || {}).length;
-      document.getElementById('statTopics').textContent = completedTopicsCount;
-
-      document.getElementById('editNameInput').value = state.user.ism;
-      renderGradeButtons('editGradesGrid', state.editGrade, (g) => {
-        state.editGrade = g;
-      });
-
-      const mistakes = state.results.mistakes || [];
-      document.getElementById('mistakesCount').textContent = mistakes.length + ' ta';
-      const mList = document.getElementById('profileMistakesList');
-      if (!mistakes.length) {
-        mList.innerHTML = `<div style="text-align:center;color:var(--muted);font-size:13.5px;padding:12px 0;">Hozircha saqlangan xatolar yo‘q. Barakalla! 🎉</div>`;
-      } else {
-        mList.innerHTML = mistakes.map(m => renderMistakeCardHtml(m, true)).join('');
-      }
-    }
-
-    function renderMistakeCardHtml(m, showTopic) {
-      return `
-        <div class="mistake-item">
-          ${showTopic && m.mavzu ? `<div class="mistake-topic">${escapeHtml(m.mavzu)}</div>` : ''}
-          <div class="mistake-q">${renderRich(m.savol_html, m.savol)}</div>
-          <div class="mistake-ans bad">✗ Sizning javobingiz: ${renderRich(m.tanlangan_html, m.tanlangan)}</div>
-          <div class="mistake-ans good">✓ To‘g‘ri javob: ${renderRich(m.togri_html, m.togri)}</div>
-          ${m.izoh ? `<div class="mistake-note">💡 ${renderRich(m.izoh_html, m.izoh)}</div>` : ''}
-        </div>
-      `;
-    }
-
-    async function saveProfileEdits() {
-      const ism = document.getElementById('editNameInput').value.trim();
-      if (!ism) {
-        showToast('Ism bo‘sh bo‘lishi mumkin emas', 'error');
-        return;
-      }
-      const btn = document.getElementById('saveProfileBtn');
-      btn.disabled = true;
-      btn.textContent = 'Saqlanmoqda...';
-      try {
-        const data = await apiPost({
-          action: 'saveProfile',
-          telegram_id: state.tgId,
-          ism: ism,
-          sinf: state.editGrade,
-          rasm: null
-        });
-        state.user = data.user;
-        state.results = data.results || { bestScores: {}, mistakes: [] };
-        state.myLeaderboard = data.leaderboard || [];
-        state.leaderboard = state.myLeaderboard;
-        state.selectedLbGrade = state.user.sinf;
-        renderAll();
-        showToast('Profil yangilandi!', 'success');
-      } catch (err) {
-        showToast(err.message, 'error');
-      } finally {
-        btn.disabled = false;
-        btn.textContent = 'Saqlash';
-      }
-    }
-
-    function compressImageToDataUrl(file) {
-      return new Promise((resolve, reject) => {
-        const reader = new FileReader();
-        reader.onerror = () => reject(new Error('Rasmni o‘qib bo‘lmadi'));
-        reader.onload = (ev) => {
-          const img = new Image();
-          img.onerror = () => reject(new Error('Rasm formati noto‘g‘ri'));
-          img.onload = () => {
-            const size = 150;
-            const canvas = document.createElement('canvas');
-            canvas.width = size;
-            canvas.height = size;
-            const ctx = canvas.getContext('2d');
-
-            const minSide = Math.min(img.width, img.height);
-            const sx = (img.width - minSide) / 2;
-            const sy = (img.height - minSide) / 2;
-            ctx.drawImage(img, sx, sy, minSide, minSide, 0, 0, size, size);
-
-            let quality = 0.72;
-            let dataUrl = canvas.toDataURL('image/jpeg', quality);
-            while (dataUrl.length > 40000 && quality > 0.25) {
-              quality -= 0.12;
-              dataUrl = canvas.toDataURL('image/jpeg', quality);
-            }
-            if (dataUrl.length > 44000) {
-              reject(new Error('Rasm hajmi juda katta'));
-            } else {
-              resolve(dataUrl);
-            }
-          };
-          img.src = ev.target.result;
-        };
-        reader.readAsDataURL(file);
-      });
-    }
-
-    async function handleAvatarUpload(event) {
-      const file = event.target.files && event.target.files[0];
-      event.target.value = '';
-      if (!file) return;
-
-      showToast('Rasm yuklanmoqda...');
-      try {
-        const base64 = await compressImageToDataUrl(file);
-        const data = await apiPost({
-          action: 'updateAvatar',
-          telegram_id: state.tgId,
-          rasm: base64
-        });
-        if (data.user) state.user = data.user;
-        if (data.leaderboard) {
-          state.myLeaderboard = data.leaderboard;
-          if (state.selectedLbGrade === state.user.sinf) {
-            state.leaderboard = data.leaderboard;
-          }
-        }
-        renderAll();
-        showToast('Profil rasmi yangilandi!', 'success');
-      } catch (err) {
-        showToast(err.message, 'error');
-      }
-    }
-
-    function switchTab(tab) {
-      state.activeTab = tab;
-      document.getElementById('tabTopics').classList.toggle('hidden', tab !== 'topics');
-      document.getElementById('tabLeaderboard').classList.toggle('hidden', tab !== 'leaderboard');
-      document.getElementById('tabProfile').classList.toggle('hidden', tab !== 'profile');
-
-      document.querySelectorAll('.nav-btn').forEach(btn => {
-        btn.classList.toggle('active', btn.dataset.tab === tab);
-      });
-
-      if (tab === 'leaderboard') {
-        loadLeaderboardForGrade(state.selectedLbGrade || state.user.sinf);
-      }
-    }
-
-    initSnow();
-    initApp();
-  </script>
-</body>
-</html>
+            tg
