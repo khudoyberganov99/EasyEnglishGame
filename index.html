@@ -1196,4 +1196,659 @@
           if (type === 'success' || type === 'error') {
             tg.HapticFeedback.notificationOccurred(type);
           } else {
-            tg
+            tg.HapticFeedback.impactOccurred('light');
+          }
+        }
+      } catch (e) {}
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+
+    function formatPlainFallback(str) {
+      return escapeHtml(str)
+        .replace(/\*\*(.+?)\*\*/g, '<span class="hl-word">$1</span>')
+        .replace(/\n/g, '<br>');
+    }
+
+    function renderRich(htmlStr, plainStr) {
+      if (htmlStr && String(htmlStr).trim()) {
+        return String(htmlStr).replace(/\*\*(.+?)\*\*/g, '<span class="hl-word">$1</span>');
+      }
+      return formatPlainFallback(plainStr || '');
+    }
+
+    let toastTimer = null;
+    function showToast(msg, type = '') {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.className = 'toast show ' + type;
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove('show'), 2600);
+    }
+
+    async function apiGet(params) {
+      const url = API_URL + '?' + new URLSearchParams(params).toString();
+      const res = await fetch(url, { method: 'GET', redirect: 'follow' });
+      const data = await res.json();
+      if (!data.ok) throw new Error(data.error || 'Server xatoligi');
+      return data;
+    }
+
+    async function apiPost(payload) {
+      const res = await fetch(API_URL, {
+        method: 'POST',
+        redirect: 'follow',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify(payload)
+      });
+      const data = await res.json();
+      if (!data.ok) throw new Error(data.error || 'Saqlashda xatolik');
+      return data;
+    }
+
+    function showScreen(screenId) {
+      ['loadingScreen', 'errorScreen', 'onboardingScreen', 'appShell'].forEach(id => {
+        document.getElementById(id).classList.toggle('hidden', id !== screenId);
+      });
+    }
+
+    async function initApp() {
+      showScreen('loadingScreen');
+      try {
+        const data = await apiGet({ action: 'init', tg_id: state.tgId });
+        state.questions = Array.isArray(data.questions) ? data.questions : [];
+        state.user = data.user || null;
+        state.results = data.results || { bestScores: {}, mistakes: [] };
+        state.myLeaderboard = Array.isArray(data.leaderboard) ? data.leaderboard : [];
+        state.leaderboard = state.myLeaderboard;
+
+        if (!state.user) {
+          setupOnboarding();
+          showScreen('onboardingScreen');
+        } else {
+          state.selectedLbGrade = state.user.sinf;
+          state.editGrade = state.user.sinf;
+          renderAll();
+          showScreen('appShell');
+        }
+      } catch (err) {
+        document.getElementById('errorMessage').textContent = err.message || 'Server bilan bog‘lanib bo‘lmadi.';
+        showScreen('errorScreen');
+      }
+    }
+
+    function renderGradeButtons(containerId, activeGrade, onSelect) {
+      const wrap = document.getElementById(containerId);
+      wrap.innerHTML = '';
+      GRADES.forEach(g => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'grade-btn' + (g === activeGrade ? ' active' : '');
+        btn.textContent = g + '-sinf';
+        btn.onclick = () => {
+          onSelect(g);
+          renderGradeButtons(containerId, g, onSelect);
+        };
+        wrap.appendChild(btn);
+      });
+    }
+
+    function setupOnboarding() {
+      const nameInput = document.getElementById('onboardName');
+      if (!nameInput.value) nameInput.value = getTelegramDefaultName();
+      renderGradeButtons('onboardGrades', state.onboardGrade, (g) => {
+        state.onboardGrade = g;
+      });
+    }
+
+    async function submitOnboarding() {
+      const ism = document.getElementById('onboardName').value.trim();
+      if (!ism) {
+        showToast('Iltimos, ismingizni kiriting', 'error');
+        return;
+      }
+      const btn = document.getElementById('onboardSubmitBtn');
+      btn.disabled = true;
+      btn.textContent = 'Saqlanmoqda...';
+      try {
+        const data = await apiPost({
+          action: 'saveProfile',
+          telegram_id: state.tgId,
+          ism: ism,
+          sinf: state.onboardGrade,
+          rasm: ''
+        });
+        state.user = data.user;
+        state.results = data.results || { bestScores: {}, mistakes: [] };
+        state.myLeaderboard = data.leaderboard || [];
+        state.leaderboard = state.myLeaderboard;
+        state.selectedLbGrade = state.user.sinf;
+        state.editGrade = state.user.sinf;
+        renderAll();
+        showScreen('appShell');
+        playCorrectSound();
+        showToast('Profil yaratildi!', 'success');
+      } catch (err) {
+        showToast(err.message, 'error');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Boshlash';
+      }
+    }
+
+    function renderAvatar(el, userObj) {
+      if (userObj && userObj.rasm) {
+        el.innerHTML = '<img src="' + escapeHtml(userObj.rasm) + '" alt="avatar" />';
+      } else {
+        const ch = (userObj && userObj.ism ? userObj.ism.trim().charAt(0) : '?').toUpperCase();
+        el.textContent = ch;
+      }
+    }
+
+    function renderAll() {
+      renderTopBar();
+      renderTopics();
+      renderLeaderboard();
+      renderProfile();
+    }
+
+    function renderTopBar() {
+      if (!state.user) return;
+      renderAvatar(document.getElementById('topAvatar'), state.user);
+      document.getElementById('topName').textContent = state.user.ism;
+      document.getElementById('topGrade').textContent = state.user.sinf + '-sinf';
+      document.getElementById('topPoints').textContent = state.user.jami_ball || 0;
+      updateSnowButton();
+      updateSoundButton();
+    }
+
+    function getGradeTopics(grade) {
+      const topicMap = new Map();
+      state.questions.forEach(q => {
+        if (q.sinf === grade) {
+          if (!topicMap.has(q.mavzu)) topicMap.set(q.mavzu, []);
+          topicMap.get(q.mavzu).push(q);
+        }
+      });
+      return Array.from(topicMap.entries()).map(([name, items]) => ({ name, items }));
+    }
+
+    function renderTopics() {
+      const topics = getGradeTopics(state.user.sinf);
+      document.getElementById('topicsCount').textContent = topics.length + ' ta mavzu';
+      const list = document.getElementById('topicsList');
+
+      if (!topics.length) {
+        list.innerHTML = `<div class="empty-state">${state.user.sinf}-sinf uchun hali savollar qo‘shilmagan. Google Sheet’dagi <b>Savollar</b> varag‘iga savol qo‘shing.</div>`;
+        return;
+      }
+
+      list.innerHTML = '';
+      topics.forEach((topic, idx) => {
+        const totalQ = topic.items.length;
+        const rec = state.results.bestScores[topic.name];
+        const best = rec ? Math.min(rec.best, totalQ) : 0;
+        const pct = totalQ ? Math.round((best / totalQ) * 100) : 0;
+        const isDone = rec && best >= totalQ;
+
+        const card = document.createElement('div');
+        card.className = 'topic-card' + (isDone ? ' completed' : '');
+        card.onclick = () => startQuiz(topic.name);
+        card.innerHTML = `
+          <div class="topic-row">
+            <div class="topic-num">${isDone ? '✓' : (idx + 1)}</div>
+            <div class="topic-info">
+              <div class="topic-title">${escapeHtml(topic.name)}</div>
+              <div class="topic-stats">
+                <span>${totalQ} ta savol</span>
+                <span>•</span>
+                <span>Natija: <b>${best}/${totalQ}</b></span>
+              </div>
+            </div>
+            <div class="topic-arrow">›</div>
+          </div>
+          <div class="progress-track">
+            <div class="progress-fill" style="width:${pct}%"></div>
+          </div>
+        `;
+        list.appendChild(card);
+      });
+    }
+
+    function shuffle(arr) {
+      const copy = arr.slice();
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function startQuiz(topicName) {
+      const items = state.questions.filter(q => q.sinf === state.user.sinf && q.mavzu === topicName);
+      if (!items.length) {
+        showToast('Bu mavzuda savol topilmadi', 'error');
+        return;
+      }
+
+      state.quiz = {
+        mavzu: topicName,
+        items: items,
+        index: 0,
+        score: 0,
+        mistakes: [],
+        answered: false
+      };
+
+      document.getElementById('topBar').classList.add('hidden');
+      document.getElementById('bottomNav').classList.add('hidden');
+      document.getElementById('tabTopics').classList.add('hidden');
+      document.getElementById('resultView').classList.add('hidden');
+      document.getElementById('quizView').classList.remove('hidden');
+
+      renderQuizQuestion();
+    }
+
+    function renderQuizQuestion() {
+      const qz = state.quiz;
+      const item = qz.items[qz.index];
+      qz.answered = false;
+
+      document.getElementById('quizCounter').textContent = `${qz.index + 1} / ${qz.items.length}`;
+      document.getElementById('quizProgressFill').style.width = `${Math.round((qz.index / qz.items.length) * 100)}%`;
+      document.getElementById('quizTopicTag').textContent = `${state.user.sinf}-sinf • ${qz.mavzu}`;
+      document.getElementById('quizQuestionText').innerHTML = renderRich(item.savol_html, item.savol);
+
+      const rawOptions = [
+        { plain: item.togri, html: item.togri_html },
+        { plain: item.xato1, html: item.xato1_html },
+        { plain: item.xato2, html: item.xato2_html },
+        { plain: item.xato3, html: item.xato3_html }
+      ].filter(o => o.plain && o.plain.length > 0);
+
+      const shuffled = shuffle(rawOptions);
+
+      const optsEl = document.getElementById('quizOptions');
+      optsEl.innerHTML = '';
+      shuffled.forEach((optObj, i) => {
+        const btn = document.createElement('button');
+        btn.className = 'option-btn';
+        btn.dataset.opt = optObj.plain;
+        btn.innerHTML = `
+          <span class="option-letter">${LETTERS[i] || (i + 1)}</span>
+          <span class="option-text">${renderRich(optObj.html, optObj.plain)}</span>
+        `;
+        btn.onclick = () => selectAnswer(btn, optObj, item);
+        optsEl.appendChild(btn);
+      });
+
+      const explainEl = document.getElementById('quizExplain');
+      explainEl.classList.add('hidden');
+      explainEl.innerHTML = '';
+
+      const nextBtn = document.getElementById('quizNextBtn');
+      nextBtn.classList.add('hidden');
+      nextBtn.textContent = (qz.index + 1 < qz.items.length) ? 'Keyingi savol →' : 'Natijani ko‘rish';
+    }
+
+    function selectAnswer(clickedBtn, chosenObj, item) {
+      const qz = state.quiz;
+      if (qz.answered) return;
+      qz.answered = true;
+
+      const isCorrect = chosenObj.plain === item.togri;
+      const allBtns = document.querySelectorAll('#quizOptions .option-btn');
+      allBtns.forEach(b => {
+        b.disabled = true;
+        if (b.dataset.opt === item.togri) b.classList.add('correct');
+      });
+
+      if (isCorrect) {
+        qz.score += 1;
+        playCorrectSound();
+        haptic('success');
+      } else {
+        clickedBtn.classList.add('wrong');
+        playWrongSound();
+        haptic('error');
+        qz.mistakes.push({
+          savol: item.savol,
+          savol_html: item.savol_html || '',
+          tanlangan: chosenObj.plain,
+          tanlangan_html: chosenObj.html || '',
+          togri: item.togri,
+          togri_html: item.togri_html || '',
+          izoh: item.izoh || '',
+          izoh_html: item.izoh_html || ''
+        });
+      }
+
+      if (item.izoh) {
+        const explainEl = document.getElementById('quizExplain');
+        explainEl.innerHTML = `<strong>💡 Izoh:</strong>${renderRich(item.izoh_html, item.izoh)}`;
+        explainEl.classList.remove('hidden');
+      }
+
+      document.getElementById('quizProgressFill').style.width = `${Math.round(((qz.index + 1) / qz.items.length) * 100)}%`;
+      document.getElementById('quizNextBtn').classList.remove('hidden');
+    }
+
+    async function nextQuestion() {
+      const qz = state.quiz;
+      if (qz.index + 1 < qz.items.length) {
+        qz.index += 1;
+        renderQuizQuestion();
+      } else {
+        await finishQuiz();
+      }
+    }
+
+    async function finishQuiz() {
+      const qz = state.quiz;
+      const nextBtn = document.getElementById('quizNextBtn');
+      nextBtn.disabled = true;
+      nextBtn.textContent = 'Natija saqlanmoqda...';
+
+      let addedPoints = 0;
+      try {
+        const data = await apiPost({
+          action: 'submitQuiz',
+          telegram_id: state.tgId,
+          sinf: state.user.sinf,
+          mavzu: qz.mavzu,
+          score: qz.score,
+          max_score: qz.items.length,
+          mistakes: qz.mistakes
+        });
+        addedPoints = data.added_points || 0;
+        if (data.user) state.user = data.user;
+        if (data.results) state.results = data.results;
+        if (data.leaderboard) {
+          state.myLeaderboard = data.leaderboard;
+          if (state.selectedLbGrade === state.user.sinf) {
+            state.leaderboard = data.leaderboard;
+          }
+        }
+        renderAll();
+      } catch (err) {
+        showToast('Natijani saqlashda xato: ' + err.message, 'error');
+      } finally {
+        nextBtn.disabled = false;
+      }
+
+      const pct = qz.items.length ? Math.round((qz.score / qz.items.length) * 100) : 0;
+      document.getElementById('resultEmoji').textContent = pct === 100 ? '🏆' : pct >= 70 ? '🎉' : '💪';
+      document.getElementById('resultTopicName').textContent = qz.mavzu;
+      document.getElementById('resultScoreText').textContent = `${qz.score} / ${qz.items.length}`;
+      document.getElementById('resultSubtitle').textContent =
+        pct === 100 ? 'Ajoyib! Barcha savollarga to‘g‘ri javob berdingiz.' :
+        pct >= 70 ? 'Yaxshi natija! Yana bir oz mashq qilsangiz 100% bo‘ladi.' :
+        'Xatolarni ko‘rib chiqib, qayta urinib ko‘ring.';
+
+      document.getElementById('resultBadges').innerHTML = `
+        <span class="pill green">+${addedPoints} yangi ball</span>
+        <span class="pill">Jami: ${state.user.jami_ball || 0} ball</span>
+      `;
+
+      const mWrap = document.getElementById('resultMistakesWrap');
+      const mList = document.getElementById('resultMistakesList');
+      if (qz.mistakes.length) {
+        mWrap.classList.remove('hidden');
+        mList.innerHTML = qz.mistakes.map(m => renderMistakeCardHtml(m, false)).join('');
+      } else {
+        mWrap.classList.add('hidden');
+      }
+
+      document.getElementById('quizView').classList.add('hidden');
+      document.getElementById('resultView').classList.remove('hidden');
+    }
+
+    function retryCurrentTopic() {
+      if (state.quiz) startQuiz(state.quiz.mavzu);
+    }
+
+    function exitQuiz() {
+      backToTopics();
+    }
+
+    function backToTopics() {
+      state.quiz = null;
+      document.getElementById('quizView').classList.add('hidden');
+      document.getElementById('resultView').classList.add('hidden');
+      document.getElementById('topBar').classList.remove('hidden');
+      document.getElementById('bottomNav').classList.remove('hidden');
+      switchTab('topics');
+    }
+
+    function renderLeaderboard() {
+      const targetGrade = state.selectedLbGrade || state.user.sinf;
+      document.getElementById('lbGradeLabel').textContent = targetGrade + '-sinf';
+
+      const pillsWrap = document.getElementById('lbGradePills');
+      pillsWrap.innerHTML = '';
+      GRADES.forEach(g => {
+        const btn = document.createElement('button');
+        btn.className = 'grade-pill' + (g === targetGrade ? ' active' : '');
+        btn.textContent = g + '-sinf';
+        btn.onclick = () => loadLeaderboardForGrade(g);
+        pillsWrap.appendChild(btn);
+      });
+
+      const listEl = document.getElementById('lbList');
+      if (!state.leaderboard.length) {
+        listEl.innerHTML = `<div class="empty-state">${targetGrade}-sinfda hali reyting ishtirokchilari yo‘q.</div>`;
+        return;
+      }
+
+      listEl.innerHTML = '';
+      state.leaderboard.forEach(u => {
+        const isMe = String(u.telegram_id) === String(state.tgId);
+        const medal = u.rank === 1 ? '🥇' : u.rank === 2 ? '🥈' : u.rank === 3 ? '🥉' : '#' + u.rank;
+        const item = document.createElement('div');
+        item.className = 'lb-item' + (isMe ? ' me' : '');
+
+        const avDiv = document.createElement('div');
+        avDiv.className = 'avatar sm';
+        renderAvatar(avDiv, u);
+
+        item.innerHTML = `<div class="lb-rank">${medal}</div>`;
+        item.appendChild(avDiv);
+
+        const nameDiv = document.createElement('div');
+        nameDiv.className = 'lb-name';
+        nameDiv.textContent = u.ism + (isMe ? ' (Siz)' : '');
+        item.appendChild(nameDiv);
+
+        const ptsDiv = document.createElement('div');
+        ptsDiv.className = 'lb-pts';
+        ptsDiv.textContent = (u.jami_ball || 0) + ' ball';
+        item.appendChild(ptsDiv);
+
+        listEl.appendChild(item);
+      });
+    }
+
+    async function loadLeaderboardForGrade(grade) {
+      state.selectedLbGrade = grade;
+      renderLeaderboard();
+      document.getElementById('lbList').innerHTML = `<div class="empty-state">Yuklanmoqda...</div>`;
+      try {
+        const data = await apiGet({ action: 'leaderboard', sinf: grade });
+        state.leaderboard = Array.isArray(data.leaderboard) ? data.leaderboard : [];
+        if (state.user && grade === state.user.sinf) {
+          state.myLeaderboard = state.leaderboard;
+          updateRankStat();
+        }
+        renderLeaderboard();
+      } catch (err) {
+        showToast(err.message, 'error');
+      }
+    }
+
+    function updateRankStat() {
+      const myRankObj = state.myLeaderboard.find(u => String(u.telegram_id) === String(state.tgId));
+      document.getElementById('statRank').textContent = myRankObj ? ('#' + myRankObj.rank) : '—';
+    }
+
+    function renderProfile() {
+      if (!state.user) return;
+      renderAvatar(document.getElementById('profileAvatar'), state.user);
+      document.getElementById('profileName').textContent = state.user.ism;
+      document.getElementById('profileGradeText').textContent = state.user.sinf + '-sinf o‘quvchisi';
+      document.getElementById('statPoints').textContent = state.user.jami_ball || 0;
+      updateRankStat();
+
+      const completedTopicsCount = Object.keys(state.results.bestScores || {}).length;
+      document.getElementById('statTopics').textContent = completedTopicsCount;
+
+      document.getElementById('editNameInput').value = state.user.ism;
+      renderGradeButtons('editGradesGrid', state.editGrade, (g) => {
+        state.editGrade = g;
+      });
+
+      const mistakes = state.results.mistakes || [];
+      document.getElementById('mistakesCount').textContent = mistakes.length + ' ta';
+      const mList = document.getElementById('profileMistakesList');
+      if (!mistakes.length) {
+        mList.innerHTML = `<div style="text-align:center;color:var(--muted);font-size:13.5px;padding:12px 0;">Hozircha saqlangan xatolar yo‘q. Barakalla! 🎉</div>`;
+      } else {
+        mList.innerHTML = mistakes.map(m => renderMistakeCardHtml(m, true)).join('');
+      }
+    }
+
+    function renderMistakeCardHtml(m, showTopic) {
+      return `
+        <div class="mistake-item">
+          ${showTopic && m.mavzu ? `<div class="mistake-topic">${escapeHtml(m.mavzu)}</div>` : ''}
+          <div class="mistake-q">${renderRich(m.savol_html, m.savol)}</div>
+          <div class="mistake-ans bad">✗ Sizning javobingiz: ${renderRich(m.tanlangan_html, m.tanlangan)}</div>
+          <div class="mistake-ans good">✓ To‘g‘ri javob: ${renderRich(m.togri_html, m.togri)}</div>
+          ${m.izoh ? `<div class="mistake-note">💡 ${renderRich(m.izoh_html, m.izoh)}</div>` : ''}
+        </div>
+      `;
+    }
+
+    async function saveProfileEdits() {
+      const ism = document.getElementById('editNameInput').value.trim();
+      if (!ism) {
+        showToast('Ism bo‘sh bo‘lishi mumkin emas', 'error');
+        return;
+      }
+      const btn = document.getElementById('saveProfileBtn');
+      btn.disabled = true;
+      btn.textContent = 'Saqlanmoqda...';
+      try {
+        const data = await apiPost({
+          action: 'saveProfile',
+          telegram_id: state.tgId,
+          ism: ism,
+          sinf: state.editGrade,
+          rasm: null
+        });
+        state.user = data.user;
+        state.results = data.results || { bestScores: {}, mistakes: [] };
+        state.myLeaderboard = data.leaderboard || [];
+        state.leaderboard = state.myLeaderboard;
+        state.selectedLbGrade = state.user.sinf;
+        renderAll();
+        showToast('Profil yangilandi!', 'success');
+      } catch (err) {
+        showToast(err.message, 'error');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Saqlash';
+      }
+    }
+
+    function compressImageToDataUrl(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onerror = () => reject(new Error('Rasmni o‘qib bo‘lmadi'));
+        reader.onload = (ev) => {
+          const img = new Image();
+          img.onerror = () => reject(new Error('Rasm formati noto‘g‘ri'));
+          img.onload = () => {
+            const size = 150;
+            const canvas = document.createElement('canvas');
+            canvas.width = size;
+            canvas.height = size;
+            const ctx = canvas.getContext('2d');
+
+            const minSide = Math.min(img.width, img.height);
+            const sx = (img.width - minSide) / 2;
+            const sy = (img.height - minSide) / 2;
+            ctx.drawImage(img, sx, sy, minSide, minSide, 0, 0, size, size);
+
+            let quality = 0.72;
+            let dataUrl = canvas.toDataURL('image/jpeg', quality);
+            while (dataUrl.length > 40000 && quality > 0.25) {
+              quality -= 0.12;
+              dataUrl = canvas.toDataURL('image/jpeg', quality);
+            }
+            if (dataUrl.length > 44000) {
+              reject(new Error('Rasm hajmi juda katta'));
+            } else {
+              resolve(dataUrl);
+            }
+          };
+          img.src = ev.target.result;
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    async function handleAvatarUpload(event) {
+      const file = event.target.files && event.target.files[0];
+      event.target.value = '';
+      if (!file) return;
+
+      showToast('Rasm yuklanmoqda...');
+      try {
+        const base64 = await compressImageToDataUrl(file);
+        const data = await apiPost({
+          action: 'updateAvatar',
+          telegram_id: state.tgId,
+          rasm: base64
+        });
+        if (data.user) state.user = data.user;
+        if (data.leaderboard) {
+          state.myLeaderboard = data.leaderboard;
+          if (state.selectedLbGrade === state.user.sinf) {
+            state.leaderboard = data.leaderboard;
+          }
+        }
+        renderAll();
+        showToast('Profil rasmi yangilandi!', 'success');
+      } catch (err) {
+        showToast(err.message, 'error');
+      }
+    }
+
+    function switchTab(tab) {
+      state.activeTab = tab;
+      document.getElementById('tabTopics').classList.toggle('hidden', tab !== 'topics');
+      document.getElementById('tabLeaderboard').classList.toggle('hidden', tab !== 'leaderboard');
+      document.getElementById('tabProfile').classList.toggle('hidden', tab !== 'profile');
+
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.tab === tab);
+      });
+
+      if (tab === 'leaderboard') {
+        loadLeaderboardForGrade(state.selectedLbGrade || state.user.sinf);
+      }
+    }
+
+    updateSoundButton();
+    initSnow();
+    initApp();
+  </script>
+</body>
+</html>
