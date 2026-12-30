@@ -1008,6 +1008,181 @@
     .nav-btn:active { transform: scale(0.94); }
     .nav-btn .ico { font-size: 20px; line-height: 1.1; }
     .nav-btn.active { color: var(--primary); }
+    #ee-mascot {
+      position: fixed;
+      left: 24px;
+      bottom: 76px;
+      width: 64px;
+      height: 70px;
+      z-index: 950;
+      cursor: grab;
+      user-select: none;
+      -webkit-user-select: none;
+      touch-action: none;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-end;
+      pointer-events: auto;
+      transition: transform 0.12s ease;
+    }
+    #ee-mascot:active { cursor: grabbing; }
+    #ee-mascot.facing-left #ee-body { transform: scaleX(-1); }
+
+    #ee-bubble {
+      position: absolute;
+      bottom: 74px;
+      left: 50%;
+      transform: translateX(-50%) translateY(6px);
+      background: #ffffff;
+      color: #1F2937;
+      border: 1px solid rgba(79, 70, 229, 0.25);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 5px 10px;
+      border-radius: 12px;
+      box-shadow: 0 6px 16px rgba(79, 70, 229, 0.16);
+      white-space: nowrap;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+    }
+    #ee-bubble::after {
+      content: "";
+      position: absolute;
+      bottom: -5px;
+      left: 50%;
+      transform: translateX(-50%) rotate(45deg);
+      width: 8px;
+      height: 8px;
+      background: #ffffff;
+      border-right: 1px solid rgba(79, 70, 229, 0.25);
+      border-bottom: 1px solid rgba(79, 70, 229, 0.25);
+    }
+    #ee-bubble.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+    #ee-bubble.good {
+      background: #ECFDF5;
+      color: #065F46;
+      border-color: #10B981;
+    }
+    #ee-bubble.good::after {
+      background: #ECFDF5;
+      border-right-color: #10B981;
+      border-bottom-color: #10B981;
+    }
+    #ee-bubble.bad {
+      background: #FEF2F2;
+      color: #991B1B;
+      border-color: #EF4444;
+    }
+    #ee-bubble.bad::after {
+      background: #FEF2F2;
+      border-right-color: #EF4444;
+      border-bottom-color: #EF4444;
+    }
+
+    #ee-body {
+      width: 48px;
+      height: 44px;
+      background: linear-gradient(135deg, #4F46E5 0%, #3730A3 100%);
+      border-radius: 6px 10px 10px 6px;
+      border: 2px solid #1E1B4B;
+      box-shadow: 0 4px 10px rgba(49, 46, 129, 0.28);
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.2s ease;
+    }
+    /* Kitob sahifalari chizig'i */
+    #ee-body::before {
+      content: "ABC";
+      font-size: 9px;
+      font-weight: 900;
+      letter-spacing: 0.5px;
+      color: rgba(255, 255, 255, 0.9);
+      position: absolute;
+      bottom: 4px;
+    }
+    /* Kitobning oq cheti (varaqlar) */
+    #ee-body::after {
+      content: "";
+      position: absolute;
+      left: 3px;
+      top: 4px;
+      bottom: 4px;
+      width: 4px;
+      background: rgba(255, 255, 255, 0.35);
+      border-radius: 2px;
+    }
+    .ee-eyes {
+      display: flex;
+      gap: 7px;
+      margin-top: -8px;
+    }
+    .ee-eye {
+      width: 9px;
+      height: 9px;
+      background: #fff;
+      border-radius: 50%;
+      position: relative;
+      border: 1px solid #1E1B4B;
+    }
+    .ee-eye::after {
+      content: "";
+      position: absolute;
+      width: 4px;
+      height: 4px;
+      background: #111827;
+      border-radius: 50%;
+      top: 2px;
+      right: 1px;
+    }
+    .ee-legs {
+      display: flex;
+      gap: 14px;
+      margin-top: -2px;
+    }
+    .ee-leg {
+      width: 6px;
+      height: 15px;
+      background: #1E1B4B;
+      border-radius: 4px;
+      transform-origin: top center;
+      position: relative;
+    }
+    .ee-leg::after {
+      content: "";
+      position: absolute;
+      bottom: 0;
+      left: -2px;
+      width: 10px;
+      height: 4px;
+      background: #4F46E5;
+      border-radius: 3px;
+    }
+
+    #ee-mascot.walking .ee-leg:first-child { animation: eeWalkL 0.32s infinite alternate ease-in-out; }
+    #ee-mascot.walking .ee-leg:last-child { animation: eeWalkR 0.32s infinite alternate ease-in-out; }
+    #ee-mascot.dragging .ee-leg { animation: eeDangle 0.16s infinite alternate ease-in-out; }
+    #ee-mascot.celebrating #ee-body { animation: eeBounce 0.35s ease 2; }
+    #ee-mascot.sad #ee-body { animation: eeShake 0.35s ease 1; }
+
+    @keyframes eeWalkL { from { transform: rotate(-28deg); } to { transform: rotate(28deg); } }
+    @keyframes eeWalkR { from { transform: rotate(28deg); } to { transform: rotate(-28deg); } }
+    @keyframes eeDangle { from { transform: rotate(-35deg); } to { transform: rotate(35deg); } }
+    @keyframes eeBounce {
+      0%, 100% { transform: translateY(0) scale(1); }
+      50% { transform: translateY(-14px) scale(1.08); }
+    }
+    @keyframes eeShake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-5px) rotate(-5deg); }
+      75% { transform: translateX(5px) rotate(5deg); }
+    }
   </style>
 </head>
 <body>
@@ -2166,9 +2341,11 @@
       if (qs.isCorrect) {
         playCorrectSound();
         haptic('success');
+        if (window.mascotReact) window.mascotReact('correct');
       } else {
         playWrongSound();
         haptic('error');
+        if (window.mascotReact) window.mascotReact('wrong');
       }
 
       renderQuizQuestion();
@@ -2753,6 +2930,180 @@
     updateSoundButton();
     initSnow();
     initApp();
+  </script>
+  <div id="ee-mascot" class="walking" aria-label="EasyEnglish Mascot">
+    <div id="ee-bubble">Hi!</div>
+    <div id="ee-body">
+      <div class="ee-eyes">
+        <div class="ee-eye"></div>
+        <div class="ee-eye"></div>
+      </div>
+    </div>
+    <div class="ee-legs">
+      <div class="ee-leg"></div>
+      <div class="ee-leg"></div>
+    </div>
+  </div>
+
+  <script>
+    (function() {
+      const mascot = document.getElementById('ee-mascot');
+      const bubble = document.getElementById('ee-bubble');
+      if (!mascot || !bubble) return;
+
+      const phrases = {
+        drag: ["Wheee!", "Whoa!", "Put me down!", "I'm flying!"],
+        drop: ["Safe landing!", "Ouch!", "Again!", "Whoa, nice!"],
+        idle: ["You got this!", "Keep going!", "Learn English!", "Tap me!"],
+        correct: ["Awesome! 🎉", "Brilliant! ⭐", "Nailed it!", "Smart! 🔥", "Yes!!"],
+        wrong: ["Almost!", "Don't give up!", "Nice try!", "You'll get the next one!"]
+      };
+
+      let x = 24;
+      let bottomOffset = 76; // Pastki menyu (bottomNav) ustida yuradi
+      let y = window.innerHeight - 70 - bottomOffset;
+      let vx = 1.1;
+      let vy = 0;
+      let isDragging = false;
+      let isFalling = false;
+      let offsetX = 0;
+      let offsetY = 0;
+      let bubbleTimer = null;
+
+      function getFloorY() {
+        const nav = document.getElementById('bottomNav');
+        const navVisible = nav && !nav.classList.contains('hidden');
+        const navHeight = navVisible ? (nav.offsetHeight || 64) : 10;
+        return window.innerHeight - 70 - navHeight - 6;
+      }
+
+      function say(type, customText) {
+        const list = phrases[type] || phrases.idle;
+        bubble.textContent = customText || list[Math.floor(Math.random() * list.length)];
+        bubble.className = 'show';
+        if (type === 'correct') bubble.classList.add('good');
+        if (type === 'wrong') bubble.classList.add('bad');
+        clearTimeout(bubbleTimer);
+        bubbleTimer = setTimeout(() => {
+          bubble.classList.remove('show', 'good', 'bad');
+        }, 1900);
+      }
+
+      // Tashqaridan (test javoblaridan) chaqirish uchun global funksiya
+      window.mascotReact = function(type, customText) {
+        if (type === 'correct') {
+          mascot.classList.remove('sad');
+          mascot.classList.add('celebrating');
+          if (!isDragging && !isFalling) vy = -6.5; // xursand bo'lib sakraydi
+          isFalling = true;
+          say('correct', customText);
+          setTimeout(() => mascot.classList.remove('celebrating'), 800);
+        } else if (type === 'wrong') {
+          mascot.classList.remove('celebrating');
+          mascot.classList.add('sad');
+          say('wrong', customText);
+          setTimeout(() => mascot.classList.remove('sad'), 600);
+        } else {
+          say(type, customText);
+        }
+      };
+
+      function updatePos() {
+        mascot.style.left = x + 'px';
+        mascot.style.bottom = (window.innerHeight - y - 70) + 'px';
+        mascot.classList.toggle('facing-left', vx < 0);
+      }
+
+      function startDrag(clientX, clientY) {
+        isDragging = true;
+        isFalling = false;
+        vy = 0;
+        offsetX = clientX - x;
+        offsetY = clientY - y;
+        mascot.classList.remove('walking');
+        mascot.classList.add('dragging');
+        say('drag');
+      }
+
+      function moveDrag(clientX, clientY) {
+        if (!isDragging) return;
+        x = Math.max(4, Math.min(window.innerWidth - 68, clientX - offsetX));
+        y = Math.max(10, Math.min(window.innerHeight - 74, clientY - offsetY));
+        updatePos();
+      }
+
+      function endDrag() {
+        if (!isDragging) return;
+        isDragging = false;
+        isFalling = true;
+        mascot.classList.remove('dragging');
+      }
+
+      mascot.addEventListener('mousedown', e => startDrag(e.clientX, e.clientY));
+      window.addEventListener('mousemove', e => moveDrag(e.clientX, e.clientY));
+      window.addEventListener('mouseup', endDrag);
+
+      mascot.addEventListener('touchstart', e => {
+        const t = e.touches[0];
+        startDrag(t.clientX, t.clientY);
+      }, { passive: true });
+      window.addEventListener('touchmove', e => {
+        if (!isDragging) return;
+        const t = e.touches[0];
+        moveDrag(t.clientX, t.clientY);
+      }, { passive: true });
+      window.addEventListener('touchend', endDrag);
+
+      window.addEventListener('resize', () => {
+        x = Math.max(4, Math.min(window.innerWidth - 68, x));
+        const floorY = getFloorY();
+        if (!isDragging && !isFalling) y = floorY;
+        updatePos();
+      });
+
+      function loop() {
+        const floorY = getFloorY();
+
+        if (isFalling) {
+          vy += 0.85;
+          y += vy;
+          if (y >= floorY) {
+            y = floorY;
+            if (Math.abs(vy) > 4.2) {
+              vy = -vy * 0.42;
+            } else {
+              vy = 0;
+              isFalling = false;
+              mascot.classList.add('walking');
+              if (!bubble.classList.contains('good') && !bubble.classList.contains('bad')) {
+                say('drop');
+              }
+            }
+          }
+        } else if (!isDragging) {
+          // Agar bottomNav yashirilsa/ko'rinsa pol balandligiga moslashadi
+          y += (floorY - y) * 0.25;
+          x += vx;
+          if (x <= 8) {
+            x = 8;
+            vx = Math.abs(vx);
+          } else if (x >= window.innerWidth - 72) {
+            x = window.innerWidth - 72;
+            vx = -Math.abs(vx);
+          }
+          if (Math.random() < 0.0018 && !bubble.classList.contains('show')) {
+            say('idle');
+          }
+        }
+
+        updatePos();
+        requestAnimationFrame(loop);
+      }
+
+      y = getFloorY();
+      updatePos();
+      loop();
+    })();
   </script>
 </body>
 </html>
