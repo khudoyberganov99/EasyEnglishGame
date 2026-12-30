@@ -879,6 +879,17 @@
     .mistake-ans.good { color: #059669; font-weight: 600; }
     .mistake-note { font-size: 12.5px; color: var(--muted); margin-top: 5px; }
 
+    .app-footer-brand {
+      text-align: center;
+      font-size: 11.5px;
+      font-weight: 600;
+      color: #9CA3AF;
+      margin-top: 12px;
+      padding: 8px;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
     /* TEACHER / PREVIEW PANEL */
     .teacher-header-card {
       background: linear-gradient(135deg, #1E1B4B, #3730A3);
@@ -1074,7 +1085,6 @@
 
       <!-- TOPICS & SECTIONS HUB -->
       <div id="tabTopics">
-        <!-- Sections Hub (shown when student clicks "Sinfdan chiqish") -->
         <div id="sectionsHubView" class="hidden">
           <div class="section-title">
             <span>Bo‘limlar</span>
@@ -1083,7 +1093,6 @@
           <div id="sectionsHubList" class="hub-grid"></div>
         </div>
 
-        <!-- Class or General Topics List -->
         <div id="topicsListView">
           <div class="section-bar">
             <div>
@@ -1111,7 +1120,6 @@
           <span id="quizSkippedStatus">Qoldi: 0</span>
         </div>
 
-        <!-- Free Jump Question Numbers -->
         <div id="quizNavStrip" class="quiz-nav-strip"></div>
 
         <div class="quiz-card">
@@ -1208,7 +1216,11 @@
           <div id="profileMistakesList"></div>
         </div>
 
-        <button class="btn btn-outline btn-sm" onclick="requestTeacherPanel()">👨‍🏫 O‘qituvchi / Sinov paneli</button>
+        <!-- Faqat ADMIN_TG_IDS da bor o'qituvchiga ko'rinadi -->
+        <button id="teacherPanelBtn" class="btn btn-outline btn-sm hidden" onclick="requestTeacherPanel()">👨‍🏫 O‘qituvchi / Sinov paneli</button>
+
+        <!-- Yashirin zaxira kirish: 5 marta tez bosilsa PIN oynasi ochiladi -->
+        <div class="app-footer-brand" onclick="handleSecretTap()">EasyEnglish</div>
       </div>
 
       <!-- TEACHER / PREVIEW PAGE -->
@@ -1253,8 +1265,8 @@
     const API_URL = 'https://script.google.com/macros/s/AKfycbxLM4HaGS7-UVS2hnxR0XJDOOiSWuzeulSMx0ktVA96Nv5WIQ463xrlJkAO655TPYU/exec';
 
     // O'qituvchi paneli sozlamalari:
-    const TEACHER_PIN = '2026';   // Xohlasangiz o'zgartiring
-    const ADMIN_TG_IDS = [];      // Masalan: ['123456789'] — kiritilgan ID uchun PIN so'ramaydi
+    const TEACHER_PIN = '2026';
+    const ADMIN_TG_IDS = ['7116584563']; // Shu yerga o'z Telegram ID ingizni yozing, masalan: ['512345678']
 
     const GRADES = [6, 7, 8, 9, 10, 11];
     const LETTERS = ['A', 'B', 'C', 'D'];
@@ -1275,8 +1287,8 @@
       selectedLbGrade: null,
       onboardGrade: 7,
       activeTab: 'topics',
-      topicMode: 'class', // 'class' | 'hub' | 'general'
-      teacherSelectedGrade: 7, // 6..11 or 0 (Umumiy)
+      topicMode: 'class',
+      teacherSelectedGrade: 7,
       teacherExpandedTopic: null,
       quiz: null
     };
@@ -2044,7 +2056,6 @@
         explainEl.innerHTML = '';
       }
 
-      // Navigation controls
       const prevBtn = document.getElementById('quizPrevBtn');
       const nextBtn = document.getElementById('quizNextBtn');
       const finishBtn = document.getElementById('quizFinishBtn');
@@ -2122,7 +2133,6 @@
 
       const nextUnanswered = findNextUnansweredIndex(qz.index);
       if (qs.chosenPlain === null) {
-        // Skipping current question
         if (nextUnanswered !== -1) {
           const wrapped = nextUnanswered < qz.index;
           qz.index = nextUnanswered;
@@ -2132,7 +2142,6 @@
           showToast('Faqat shu savol javobsiz qolgan!');
         }
       } else {
-        // Moving forward after answering
         if (qz.index + 1 < total && qz.qStates[qz.index + 1].chosenPlain === null) {
           qz.index += 1;
           renderQuizQuestion();
@@ -2358,6 +2367,12 @@
       } else {
         mList.innerHTML = mistakes.map(m => renderMistakeCardHtml(m, true)).join('');
       }
+
+      // O'qituvchi tugmasini faqat admin ID (yoki PIN bilan ochgan) foydalanuvchiga ko'rsatish
+      const teacherBtn = document.getElementById('teacherPanelBtn');
+      if (teacherBtn) {
+        teacherBtn.classList.toggle('hidden', !isTeacherAuthorized());
+      }
     }
 
     function renderMistakeCardHtml(m, showTopic) {
@@ -2386,7 +2401,7 @@
           action: 'saveProfile',
           telegram_id: state.tgId,
           ism: ism,
-          sinf: state.user.sinf, // Sinf qulflangan
+          sinf: state.user.sinf,
           rasm: null
         });
         state.user = data.user;
@@ -2468,9 +2483,29 @@
     }
 
     // ================= TEACHER / PREVIEW PANEL =================
+    function isAdminUser() {
+      return ADMIN_TG_IDS
+        .map(id => String(id).trim())
+        .filter(id => id && id !== 'SIZNING_ID')
+        .includes(String(state.tgId));
+    }
+
     function isTeacherAuthorized() {
-      if (ADMIN_TG_IDS.map(String).includes(String(state.tgId))) return true;
+      if (isAdminUser()) return true;
       return sessionStorage.getItem('easy_english_teacher_unlocked') === '1';
+    }
+
+    let secretTapCount = 0;
+    let secretTapTimer = null;
+    function handleSecretTap() {
+      secretTapCount += 1;
+      clearTimeout(secretTapTimer);
+      if (secretTapCount >= 5) {
+        secretTapCount = 0;
+        requestTeacherPanel();
+        return;
+      }
+      secretTapTimer = setTimeout(() => { secretTapCount = 0; }, 1800);
     }
 
     function requestTeacherPanel() {
@@ -2494,6 +2529,7 @@
         sessionStorage.setItem('easy_english_teacher_unlocked', '1');
         closePinModal();
         playCorrectSound();
+        renderProfile();
         openTeacherPanel();
       } else {
         playWrongSound();
@@ -2634,6 +2670,8 @@
         loadLeaderboardForGrade(state.selectedLbGrade || state.user.sinf);
       } else if (tab === 'topics') {
         renderTopicsSection();
+      } else if (tab === 'profile') {
+        renderProfile();
       }
     }
 
