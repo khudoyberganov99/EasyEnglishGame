@@ -1266,7 +1266,7 @@
 
     // O'qituvchi paneli sozlamalari:
     const TEACHER_PIN = '2026';
-    const ADMIN_TG_IDS = ['7116584563']; // Shu yerga o'z Telegram ID ingizni yozing, masalan: ['512345678']
+    const ADMIN_TG_IDS = ['7116584563'];
 
     const GRADES = [6, 7, 8, 9, 10, 11];
     const LETTERS = ['A', 'B', 'C', 'D'];
@@ -1292,6 +1292,33 @@
       teacherExpandedTopic: null,
       quiz: null
     };
+
+    // ================= LOCALSTORAGE CACHE (TEZ OCHILISH UCHUN) =================
+    const LOCAL_CACHE_KEY = 'easy_english_cache_v1_' + state.tgId;
+
+    function loadLocalCache() {
+      try {
+        const raw = localStorage.getItem(LOCAL_CACHE_KEY);
+        return raw ? JSON.parse(raw) : null;
+      } catch (e) {
+        return null;
+      }
+    }
+
+    function saveLocalCache() {
+      if (!state.user) return;
+      try {
+        localStorage.setItem(LOCAL_CACHE_KEY, JSON.stringify({
+          user: state.user,
+          questions: state.questions,
+          results: state.results,
+          myLeaderboard: state.myLeaderboard,
+          savedAt: Date.now()
+        }));
+      } catch (e) {
+        // Telefon xotirasi to'lsa jim o'tkazib yuboradi
+      }
+    }
 
     // ================= UNIQUE SOUND EFFECTS (Web Audio API) =================
     const sound = {
@@ -1655,9 +1682,35 @@
     }
 
     async function initApp() {
-      showScreen('loadingScreen');
+      const cached = loadLocalCache();
+      let renderedFromCache = false;
+
+      // 1) Agar telefonda eski kesh bo'lsa — AYLANMASDAN darhol ochamiz!
+      if (cached && cached.user) {
+        state.user = cached.user;
+        state.questions = Array.isArray(cached.questions) ? cached.questions : [];
+        state.results = cached.results || { bestScores: {}, mistakes: [] };
+        state.myLeaderboard = Array.isArray(cached.myLeaderboard) ? cached.myLeaderboard : [];
+        state.leaderboard = state.myLeaderboard;
+        state.selectedLbGrade = state.user.sinf;
+        state.teacherSelectedGrade = state.user.sinf;
+        state.topicMode = 'class';
+        renderAll();
+        showScreen('appShell');
+        renderedFromCache = true;
+      } else {
+        showScreen('loadingScreen');
+      }
+
+      // 2) Orqa fonda (yoki 1-kirishda) serverdan yangi ma'lumotlarni olamiz
       try {
-        const data = await apiGet({ action: 'init', tg_id: state.tgId });
+        const params = { action: 'init', tg_id: state.tgId };
+        // Agar oddiy o'quvchi bo'lsa — faqat o'z sinfini yuklaydi
+        if (!isAdminUser()) {
+          params.only_grade = '1';
+        }
+
+        const data = await apiGet(params);
         state.questions = Array.isArray(data.questions) ? data.questions : [];
         state.user = data.user || null;
         state.results = data.results || { bestScores: {}, mistakes: [] };
@@ -1665,18 +1718,27 @@
         state.leaderboard = state.myLeaderboard;
 
         if (!state.user) {
+          localStorage.removeItem(LOCAL_CACHE_KEY);
           setupOnboarding();
           showScreen('onboardingScreen');
         } else {
           state.selectedLbGrade = state.user.sinf;
           state.teacherSelectedGrade = state.user.sinf;
-          state.topicMode = 'class';
-          renderAll();
-          showScreen('appShell');
+          saveLocalCache();
+          // O'quvchi test ishlayotgan bo'lsa ekranini bezovta qilmaymiz
+          if (!state.quiz) {
+            renderAll();
+            if (!renderedFromCache) {
+              state.topicMode = 'class';
+              showScreen('appShell');
+            }
+          }
         }
       } catch (err) {
-        document.getElementById('errorMessage').textContent = err.message || 'Server bilan bog‘lanib bo‘lmadi.';
-        showScreen('errorScreen');
+        if (!renderedFromCache) {
+          document.getElementById('errorMessage').textContent = err.message || 'Server bilan bog‘lanib bo‘lmadi.';
+          showScreen('errorScreen');
+        }
       }
     }
 
@@ -1754,6 +1816,7 @@
       renderTopicsSection();
       renderLeaderboard();
       renderProfile();
+      saveLocalCache();
     }
 
     function renderTopBar() {
@@ -2537,7 +2600,7 @@
       }
     }
 
-    function openTeacherPanel() {
+    async function openTeacherPanel() {
       document.getElementById('topBar').classList.add('hidden');
       document.getElementById('bottomNav').classList.add('hidden');
       document.getElementById('tabTopics').classList.add('hidden');
@@ -2547,6 +2610,18 @@
       document.getElementById('resultView').classList.add('hidden');
       document.getElementById('teacherView').classList.remove('hidden');
       renderTeacherPanel();
+
+      // Agar hozir faqat 1 ta sinf yuklangan bo'lsa, barcha sinflarni orqa fonda tortamiz
+      const hasOtherGrades = state.questions.some(q => Number(q.sinf) !== Number(state.user && state.user.sinf));
+      if (!hasOtherGrades) {
+        try {
+          const data = await apiGet({ action: 'questions' });
+          if (Array.isArray(data.questions) && data.questions.length) {
+            state.questions = data.questions;
+            renderTeacherPanel();
+          }
+        } catch (e) {}
+      }
     }
 
     function closeTeacherPanel() {
