@@ -1008,12 +1008,13 @@
     .nav-btn:active { transform: scale(0.94); }
     .nav-btn .ico { font-size: 20px; line-height: 1.1; }
     .nav-btn.active { color: var(--primary); }
+    /* ================= 3D OYOQLI LUG'AT MASKOTI ================= */
     #ee-mascot {
       position: fixed;
       left: 24px;
-      bottom: 76px;
+      top: 0;
       width: 64px;
-      height: 70px;
+      height: 76px;
       z-index: 950;
       cursor: grab;
       user-select: none;
@@ -1024,14 +1025,30 @@
       align-items: center;
       justify-content: flex-end;
       pointer-events: auto;
-      transition: transform 0.12s ease;
+      will-change: transform;
     }
     #ee-mascot:active { cursor: grabbing; }
-    #ee-mascot.facing-left #ee-body { transform: scaleX(-1); }
+
+    /* Yerga tushadigan realistik soya */
+    #ee-shadow {
+      position: absolute;
+      bottom: -2px;
+      width: 44px;
+      height: 10px;
+      background: radial-gradient(ellipse at center, rgba(30, 27, 75, 0.35) 0%, rgba(30, 27, 75, 0) 72%);
+      border-radius: 50%;
+      pointer-events: none;
+      transition: transform 0.15s ease, opacity 0.15s ease;
+    }
+    #ee-mascot.dragging #ee-shadow,
+    #ee-mascot.airborne #ee-shadow {
+      transform: scale(0.55);
+      opacity: 0.2;
+    }
 
     #ee-bubble {
       position: absolute;
-      bottom: 74px;
+      bottom: 82px;
       left: 50%;
       transform: translateX(-50%) translateY(6px);
       background: #ffffff;
@@ -1041,7 +1058,7 @@
       font-weight: 700;
       padding: 5px 10px;
       border-radius: 12px;
-      box-shadow: 0 6px 16px rgba(79, 70, 229, 0.16);
+      box-shadow: 0 6px 16px rgba(79, 70, 229, 0.18);
       white-space: nowrap;
       opacity: 0;
       pointer-events: none;
@@ -1084,72 +1101,129 @@
       border-bottom-color: #EF4444;
     }
 
+    /* 3D Kitob tanasi */
     #ee-body {
-      width: 48px;
-      height: 44px;
-      background: linear-gradient(135deg, #4F46E5 0%, #3730A3 100%);
-      border-radius: 6px 10px 10px 6px;
+      width: 52px;
+      height: 48px;
+      background: linear-gradient(145deg, #6366F1 0%, #4F46E5 55%, #312E81 100%);
+      border-radius: 6px 12px 12px 6px;
       border: 2px solid #1E1B4B;
-      box-shadow: 0 4px 10px rgba(49, 46, 129, 0.28);
+      box-shadow:
+        inset 3px 3px 8px rgba(255, 255, 255, 0.35),
+        inset -3px -4px 8px rgba(17, 24, 39, 0.35),
+        0 6px 0 #1E1B4B,
+        0 10px 16px rgba(49, 46, 129, 0.32);
       position: relative;
       display: flex;
+      flex-direction: column;
       align-items: center;
       justify-content: center;
-      transition: transform 0.2s ease;
+      z-index: 2;
+      transform-origin: bottom center;
+      transition: transform 0.15s ease;
     }
-    /* Kitob sahifalari chizig'i */
+    /* Kitobning yaltiroq nuri (3D effekt) */
     #ee-body::before {
-      content: "ABC";
-      font-size: 9px;
-      font-weight: 900;
-      letter-spacing: 0.5px;
-      color: rgba(255, 255, 255, 0.9);
+      content: "";
       position: absolute;
-      bottom: 4px;
+      top: 3px;
+      left: 10px;
+      right: 6px;
+      height: 10px;
+      background: linear-gradient(180deg, rgba(255,255,255,0.38) 0%, rgba(255,255,255,0) 100%);
+      border-radius: 8px;
+      pointer-events: none;
     }
-    /* Kitobning oq cheti (varaqlar) */
+    /* Kitobning chap tomonidagi oq varaqlari */
     #ee-body::after {
       content: "";
       position: absolute;
       left: 3px;
-      top: 4px;
-      bottom: 4px;
-      width: 4px;
-      background: rgba(255, 255, 255, 0.35);
+      top: 5px;
+      bottom: 5px;
+      width: 5px;
+      background: repeating-linear-gradient(
+        180deg,
+        #F8FAFC 0px,
+        #F8FAFC 2px,
+        #CBD5E1 2px,
+        #CBD5E1 3px
+      );
       border-radius: 2px;
+      box-shadow: inset -1px 0 2px rgba(0,0,0,0.18);
     }
+
+    /* ABC yozuvi - endi hech qachon teskari bo'lmaydi! */
+    #ee-label {
+      font-size: 9.5px;
+      font-weight: 900;
+      letter-spacing: 0.8px;
+      color: #FFFFFF;
+      text-shadow: 0 1px 2px rgba(0,0,0,0.35);
+      margin-top: 3px;
+      margin-left: 4px;
+    }
+
+    /* Realistik ko'zlar */
     .ee-eyes {
       display: flex;
       gap: 7px;
-      margin-top: -8px;
+      margin-left: 4px;
+      margin-top: -2px;
     }
     .ee-eye {
-      width: 9px;
-      height: 9px;
-      background: #fff;
+      width: 11px;
+      height: 11px;
+      background: radial-gradient(circle at 35% 35%, #FFFFFF 60%, #E2E8F0 100%);
       border-radius: 50%;
       position: relative;
-      border: 1px solid #1E1B4B;
+      border: 1.2px solid #1E1B4B;
+      box-shadow: inset 0 1px 2px rgba(0,0,0,0.15);
+      overflow: hidden;
     }
+    /* Qorachiq yurish yo'nalishiga qaraydi */
     .ee-eye::after {
       content: "";
       position: absolute;
-      width: 4px;
-      height: 4px;
+      width: 5px;
+      height: 5px;
       background: #111827;
       border-radius: 50%;
-      top: 2px;
-      right: 1px;
+      top: 2.5px;
+      left: 4.5px;
+      transition: left 0.15s ease;
+      box-shadow: 1.5px -1.5px 0 -1px #fff;
     }
-    .ee-legs {
+    #ee-mascot.facing-left .ee-eye::after {
+      left: 0.8px;
+    }
+
+    /* Kichik yanoqlar */
+    .ee-cheeks {
       display: flex;
-      gap: 14px;
+      justify-content: space-between;
+      width: 30px;
+      margin-left: 4px;
       margin-top: -2px;
     }
-    .ee-leg {
+    .ee-cheek {
       width: 6px;
-      height: 15px;
-      background: #1E1B4B;
+      height: 3.5px;
+      background: rgba(251, 113, 133, 0.7);
+      border-radius: 50%;
+    }
+
+    /* Oyoqlar */
+    .ee-legs {
+      display: flex;
+      gap: 16px;
+      margin-top: 2px;
+      z-index: 1;
+    }
+    .ee-leg {
+      width: 7px;
+      height: 16px;
+      background: linear-gradient(90deg, #1E1B4B, #312E81);
       border-radius: 4px;
       transform-origin: top center;
       position: relative;
@@ -1157,26 +1231,58 @@
     .ee-leg::after {
       content: "";
       position: absolute;
-      bottom: 0;
-      left: -2px;
-      width: 10px;
-      height: 4px;
-      background: #4F46E5;
-      border-radius: 3px;
+      bottom: -2px;
+      left: -3px;
+      width: 13px;
+      height: 6px;
+      background: linear-gradient(180deg, #6366F1 0%, #3730A3 100%);
+      border: 1.2px solid #1E1B4B;
+      border-radius: 5px 7px 3px 3px;
+      transition: transform 0.15s ease;
+    }
+    #ee-mascot.facing-left .ee-leg::after {
+      left: -4px;
     }
 
-    #ee-mascot.walking .ee-leg:first-child { animation: eeWalkL 0.32s infinite alternate ease-in-out; }
-    #ee-mascot.walking .ee-leg:last-child { animation: eeWalkR 0.32s infinite alternate ease-in-out; }
-    #ee-mascot.dragging .ee-leg { animation: eeDangle 0.16s infinite alternate ease-in-out; }
-    #ee-mascot.celebrating #ee-body { animation: eeBounce 0.35s ease 2; }
-    #ee-mascot.sad #ee-body { animation: eeShake 0.35s ease 1; }
+    /* Jonli yurish: tana ham yengil tebranib, qadam tashlaydi */
+    #ee-mascot.walking #ee-body {
+      animation: eeBodyStep 0.34s infinite alternate ease-in-out;
+    }
+    #ee-mascot.walking .ee-leg:first-child {
+      animation: eeWalkL 0.34s infinite alternate ease-in-out;
+    }
+    #ee-mascot.walking .ee-leg:last-child {
+      animation: eeWalkR 0.34s infinite alternate ease-in-out;
+    }
+    #ee-mascot.dragging .ee-leg {
+      animation: eeDangle 0.16s infinite alternate ease-in-out;
+    }
+    #ee-mascot.celebrating #ee-body {
+      animation: eeBounce 0.35s ease 2;
+    }
+    #ee-mascot.sad #ee-body {
+      animation: eeShake 0.35s ease 1;
+    }
 
-    @keyframes eeWalkL { from { transform: rotate(-28deg); } to { transform: rotate(28deg); } }
-    @keyframes eeWalkR { from { transform: rotate(28deg); } to { transform: rotate(-28deg); } }
-    @keyframes eeDangle { from { transform: rotate(-35deg); } to { transform: rotate(35deg); } }
+    @keyframes eeBodyStep {
+      from { transform: translateY(0px) rotate(-2.5deg); }
+      to   { transform: translateY(-4px) rotate(2.5deg); }
+    }
+    @keyframes eeWalkL {
+      from { transform: rotate(-30deg) translateY(0); }
+      to   { transform: rotate(28deg) translateY(-2px); }
+    }
+    @keyframes eeWalkR {
+      from { transform: rotate(28deg) translateY(-2px); }
+      to   { transform: rotate(-30deg) translateY(0); }
+    }
+    @keyframes eeDangle {
+      from { transform: rotate(-38deg); }
+      to   { transform: rotate(38deg); }
+    }
     @keyframes eeBounce {
       0%, 100% { transform: translateY(0) scale(1); }
-      50% { transform: translateY(-14px) scale(1.08); }
+      50% { transform: translateY(-16px) scale(1.08); }
     }
     @keyframes eeShake {
       0%, 100% { transform: translateX(0); }
@@ -2931,6 +3037,7 @@
     initSnow();
     initApp();
   </script>
+  <!-- ================= 3D OYOQLI LUG'AT MASKOTI ================= -->
   <div id="ee-mascot" class="walking" aria-label="EasyEnglish Mascot">
     <div id="ee-bubble">Hi!</div>
     <div id="ee-body">
@@ -2938,11 +3045,17 @@
         <div class="ee-eye"></div>
         <div class="ee-eye"></div>
       </div>
+      <div class="ee-cheeks">
+        <div class="ee-cheek"></div>
+        <div class="ee-cheek"></div>
+      </div>
+      <div id="ee-label">ABC</div>
     </div>
     <div class="ee-legs">
       <div class="ee-leg"></div>
       <div class="ee-leg"></div>
     </div>
+    <div id="ee-shadow"></div>
   </div>
 
   <script>
@@ -2953,16 +3066,18 @@
 
       const phrases = {
         drag: ["Wheee!", "Whoa!", "Put me down!", "I'm flying!"],
-        drop: ["Safe landing!", "Ouch!", "Again!", "Whoa, nice!"],
+        drop: ["Safe landing!", "Nice spot!", "Again!", "Ta-da!"],
         idle: ["You got this!", "Keep going!", "Learn English!", "Tap me!"],
         correct: ["Awesome! 🎉", "Brilliant! ⭐", "Nailed it!", "Smart! 🔥", "Yes!!"],
         wrong: ["Almost!", "Don't give up!", "Nice try!", "You'll get the next one!"]
       };
 
+      const M_W = 64;
+      const M_H = 76;
+
       let x = 24;
-      let bottomOffset = 76; // Pastki menyu (bottomNav) ustida yuradi
-      let y = window.innerHeight - 70 - bottomOffset;
-      let vx = 1.1;
+      let y = 300;
+      let vx = 0.95;
       let vy = 0;
       let isDragging = false;
       let isFalling = false;
@@ -2970,11 +3085,54 @@
       let offsetY = 0;
       let bubbleTimer = null;
 
-      function getFloorY() {
+      // Eng pastki asosiy pol (bottomNav usti)
+      function getBottomFloorY() {
         const nav = document.getElementById('bottomNav');
         const navVisible = nav && !nav.classList.contains('hidden');
-        const navHeight = navVisible ? (nav.offsetHeight || 64) : 10;
-        return window.innerHeight - 70 - navHeight - 6;
+        const navHeight = navVisible ? (nav.offsetHeight || 64) : 8;
+        return window.innerHeight - M_H - navHeight - 6;
+      }
+
+      // Ekranda ko'rinib turgan kartochkalarning tepa qismlarini topadi
+      function getLandingSurfaces() {
+        const selectors = ['.topic-card', '.hub-card', '.top-bar', '.quiz-card'];
+        const surfaces = [];
+        selectors.forEach(sel => {
+          document.querySelectorAll(sel).forEach(el => {
+            if (el.offsetParent === null) return; // yashirin elementlarni o'tkazamiz
+            const r = el.getBoundingClientRect();
+            if (r.width > 40 && r.height > 20 && r.top > 35 && r.top < window.innerHeight - 60) {
+              surfaces.push({
+                left: r.left,
+                right: r.right,
+                top: r.top
+              });
+            }
+          });
+        });
+        return surfaces;
+      }
+
+      // Hozirgi X va Y koordinataga qarab eng yaqin pastdagi yuzani (pol yoki kartochka) qaytaradi
+      function getFloorBelow(curX, curY) {
+        const centerX = curX + M_W / 2;
+        const feetY = curY + M_H;
+        let bestFloor = getBottomFloorY();
+        const surfaces = getLandingSurfaces();
+
+        for (let i = 0; i < surfaces.length; i++) {
+          const s = surfaces[i];
+          if (centerX >= s.left + 8 && centerX <= s.right - 8) {
+            // Agar maskot kartochka tepasida (yoki uning ustidan tushayotgan) bo'lsa
+            if (s.top >= feetY - 14) {
+              const candidateY = s.top - M_H;
+              if (candidateY < bestFloor) {
+                bestFloor = candidateY;
+              }
+            }
+          }
+        }
+        return bestFloor;
       }
 
       function say(type, customText) {
@@ -2989,12 +3147,12 @@
         }, 1900);
       }
 
-      // Tashqaridan (test javoblaridan) chaqirish uchun global funksiya
+      // Test javoblaridan chaqiriladigan reaksiya
       window.mascotReact = function(type, customText) {
         if (type === 'correct') {
           mascot.classList.remove('sad');
           mascot.classList.add('celebrating');
-          if (!isDragging && !isFalling) vy = -6.5; // xursand bo'lib sakraydi
+          if (!isDragging && !isFalling) vy = -6.5;
           isFalling = true;
           say('correct', customText);
           setTimeout(() => mascot.classList.remove('celebrating'), 800);
@@ -3009,9 +3167,9 @@
       };
 
       function updatePos() {
-        mascot.style.left = x + 'px';
-        mascot.style.bottom = (window.innerHeight - y - 70) + 'px';
+        mascot.style.transform = `translate3d(${Math.round(x)}px, ${Math.round(y)}px, 0)`;
         mascot.classList.toggle('facing-left', vx < 0);
+        mascot.classList.toggle('airborne', isFalling && Math.abs(vy) > 1.5);
       }
 
       function startDrag(clientX, clientY) {
@@ -3027,8 +3185,8 @@
 
       function moveDrag(clientX, clientY) {
         if (!isDragging) return;
-        x = Math.max(4, Math.min(window.innerWidth - 68, clientX - offsetX));
-        y = Math.max(10, Math.min(window.innerHeight - 74, clientY - offsetY));
+        x = Math.max(4, Math.min(window.innerWidth - M_W - 4, clientX - offsetX));
+        y = Math.max(8, Math.min(window.innerHeight - M_H - 8, clientY - offsetY));
         updatePos();
       }
 
@@ -3054,15 +3212,8 @@
       }, { passive: true });
       window.addEventListener('touchend', endDrag);
 
-      window.addEventListener('resize', () => {
-        x = Math.max(4, Math.min(window.innerWidth - 68, x));
-        const floorY = getFloorY();
-        if (!isDragging && !isFalling) y = floorY;
-        updatePos();
-      });
-
       function loop() {
-        const floorY = getFloorY();
+        const floorY = getFloorBelow(x, y);
 
         if (isFalling) {
           vy += 0.85;
@@ -3070,7 +3221,7 @@
           if (y >= floorY) {
             y = floorY;
             if (Math.abs(vy) > 4.2) {
-              vy = -vy * 0.42;
+              vy = -vy * 0.4;
             } else {
               vy = 0;
               isFalling = false;
@@ -3081,16 +3232,22 @@
             }
           }
         } else if (!isDragging) {
-          // Agar bottomNav yashirilsa/ko'rinsa pol balandligiga moslashadi
-          y += (floorY - y) * 0.25;
+          // Agar foydalanuvchi sahifani aylantirsa (scroll) yoki kartochkadan tushib ketsa
+          if (Math.abs(y - floorY) > 6) {
+            isFalling = true;
+          } else {
+            y = floorY;
+          }
+
           x += vx;
           if (x <= 8) {
             x = 8;
             vx = Math.abs(vx);
-          } else if (x >= window.innerWidth - 72) {
-            x = window.innerWidth - 72;
+          } else if (x >= window.innerWidth - M_W - 8) {
+            x = window.innerWidth - M_W - 8;
             vx = -Math.abs(vx);
           }
+
           if (Math.random() < 0.0018 && !bubble.classList.contains('show')) {
             say('idle');
           }
@@ -3100,7 +3257,7 @@
         requestAnimationFrame(loop);
       }
 
-      y = getFloorY();
+      y = getBottomFloorY();
       updatePos();
       loop();
     })();
