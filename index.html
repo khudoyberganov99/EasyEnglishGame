@@ -1962,66 +1962,83 @@
       }
     }
 
-    async function initApp() {
-      const cached = loadLocalCache();
-      let renderedFromCache = false;
+    async function loadFastQuestions() {
+  try {
+    const res = await fetch('./questions.json?v=1');
+    if (!res.ok) return null;
+    const data = await res.json();
+    return Array.isArray(data) && data.length ? data : null;
+  } catch (e) {
+    return null;
+  }
+}
 
-      // 1) Agar telefonda eski kesh bo'lsa — AYLANMASDAN darhol ochamiz!
-      if (cached && cached.user) {
-        state.user = cached.user;
-        state.questions = Array.isArray(cached.questions) ? cached.questions : [];
-        state.results = cached.results || { bestScores: {}, mistakes: [] };
-        state.myLeaderboard = Array.isArray(cached.myLeaderboard) ? cached.myLeaderboard : [];
-        state.leaderboard = state.myLeaderboard;
-        state.selectedLbGrade = state.user.sinf;
-        state.teacherSelectedGrade = state.user.sinf;
-        state.topicMode = 'class';
+async function initApp() {
+  const cached = loadLocalCache();
+  let renderedFromCache = false;
+
+  if (cached && cached.user) {
+    state.user = cached.user;
+    state.questions = Array.isArray(cached.questions) ? cached.questions : [];
+    state.results = cached.results || { bestScores: {}, mistakes: [] };
+    state.myLeaderboard = Array.isArray(cached.myLeaderboard) ? cached.myLeaderboard : [];
+    state.leaderboard = state.myLeaderboard;
+    state.selectedLbGrade = state.user.sinf;
+    state.teacherSelectedGrade = state.user.sinf;
+    state.topicMode = 'class';
+    renderAll();
+    showScreen('appShell');
+    renderedFromCache = true;
+  } else {
+    setupOnboarding();
+    showScreen('onboardingScreen');
+  }
+
+  loadFastQuestions().then(fastQs => {
+    if (fastQs) {
+      state.questions = fastQs;
+      saveLocalCache();
+      if (state.user && !state.quiz) renderAll();
+    }
+  });
+
+  try {
+    const params = { action: 'init', tg_id: state.tgId, skip_questions: '1' };
+    if (!isAdminUser()) {
+      params.only_grade = '1';
+    }
+    const data = await apiGet(params);
+
+    if (!state.questions.length && Array.isArray(data.questions) && data.questions.length) {
+      state.questions = data.questions;
+    }
+
+    state.user = data.user || null;
+    state.results = data.results || { bestScores: {}, mistakes: [] };
+    state.myLeaderboard = Array.isArray(data.leaderboard) ? data.leaderboard : [];
+    state.leaderboard = state.myLeaderboard;
+
+    if (!state.user) {
+      localStorage.removeItem(LOCAL_CACHE_KEY);
+      if (renderedFromCache) {
+        setupOnboarding();
+        showScreen('onboardingScreen');
+      }
+    } else {
+      state.selectedLbGrade = state.user.sinf;
+      state.teacherSelectedGrade = state.user.sinf;
+      saveLocalCache();
+      if (!state.quiz) {
         renderAll();
         showScreen('appShell');
-        renderedFromCache = true;
-      } else {
-        showScreen('loadingScreen');
-      }
-
-      // 2) Orqa fonda (yoki 1-kirishda) serverdan yangi ma'lumotlarni olamiz
-      try {
-        const params = { action: 'init', tg_id: state.tgId };
-        // Agar oddiy o'quvchi bo'lsa — faqat o'z sinfini yuklaydi
-        if (!isAdminUser()) {
-          params.only_grade = '1';
-        }
-
-        const data = await apiGet(params);
-        state.questions = Array.isArray(data.questions) ? data.questions : [];
-        state.user = data.user || null;
-        state.results = data.results || { bestScores: {}, mistakes: [] };
-        state.myLeaderboard = Array.isArray(data.leaderboard) ? data.leaderboard : [];
-        state.leaderboard = state.myLeaderboard;
-
-        if (!state.user) {
-          localStorage.removeItem(LOCAL_CACHE_KEY);
-          setupOnboarding();
-          showScreen('onboardingScreen');
-        } else {
-          state.selectedLbGrade = state.user.sinf;
-          state.teacherSelectedGrade = state.user.sinf;
-          saveLocalCache();
-          // O'quvchi test ishlayotgan bo'lsa ekranini bezovta qilmaymiz
-          if (!state.quiz) {
-            renderAll();
-            if (!renderedFromCache) {
-              state.topicMode = 'class';
-              showScreen('appShell');
-            }
-          }
-        }
-      } catch (err) {
-        if (!renderedFromCache) {
-          document.getElementById('errorMessage').textContent = err.message || 'Server bilan bog‘lanib bo‘lmadi.';
-          showScreen('errorScreen');
-        }
       }
     }
+  } catch (err) {
+    if (!renderedFromCache && !state.user) {
+      console.warn('Init background error:', err);
+    }
+  }
+}
 
     function renderGradeButtons(containerId, activeGrade, onSelect) {
       const wrap = document.getElementById(containerId);
